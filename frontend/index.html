@@ -8,7 +8,22 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <base target="_blank">
 </head>
+<div id="modal-overlay" hidden>
+    <div id="domain-warning">
+        <h2>This website has moved.</h2>
+        <button class="close-button" onclick="
+            closeModal();
+            localStorage.setItem('hideDomainWarning', (document.getElementById('hide-domain-warning').checked) ? 'true' : 'false')
+        ">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <p>The new URL is: <a href="https://movie-calendar-us.vercel.app">https://movie-calendar-us.vercel.app</a>.</p>
+        <input type="checkbox" id="hide-domain-warning">
+        <label for="hide-domain-warning">Don't show this again.</label>
+    </div>
+</div>
 <body>
+
     <main>
         <h1>Movie Calendar US</h1>
         <div id="selected-theatre-status">

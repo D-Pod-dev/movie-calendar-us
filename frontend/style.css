@@ -17,6 +17,11 @@
     --accent-color: cornflowerblue;
     
     /* secondary colors */
+    --accent-background: color-mix(
+        in srgb,
+        var(--accent-color) 22.5%,
+        var(--background-color)
+    );
     --secondary-color: color-mix(
         in srgb,
         var(--main-color) 90%,
@@ -31,7 +36,7 @@
         in srgb,
         var(--accent-color) 50%,
         var(--main-color)
-    );    
+    );
     
     /* interaction colors */
     --focus-glow-color: color-mix(
@@ -74,6 +79,39 @@ main {
     flex: 1;
 }
 
+
+/* MODALS */
+#modal-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    
+    align-items: center;
+    justify-content: center;
+
+    background-color: color-mix(
+        in srgb,
+        var(--background-color) 50%,
+        transparent
+    );
+    
+    &[hidden] {
+        display: none !important;
+    }
+
+    div {
+        position: relative;
+        padding: 1rem;
+        border-radius: 20px;
+        
+        background-color: var(--accent-background);
+
+        input[type="checkbox"] {
+            margin: 0.5rem;
+        }
+    }
+}
+
 /* INFOBAR */
 
 #infobar {
@@ -95,22 +133,13 @@ main {
     padding: 1rem;
     border-radius: 20px;
     
-    background-color: color-mix(
-        in srgb,
-        var(--accent-color) 22.5%,
-        var(--background-color)
-        );
+    background-color: var(--accent-background);
     backdrop-filter: blur(5px);
     box-shadow: 0 0 40px black;
 
     display: flex;
     flex-direction: column;
-    
-    h2 {
-        margin: 0.25rem 2rem 0.7rem 0;
-        flex-shrink: 0;
-    }
-    
+        
     section {
         padding: 1rem 0.5rem;
         flex: 1;
@@ -233,6 +262,11 @@ h1 {
     text-align: center;
 }
 
+h2 {
+    margin: 0.25rem 2rem 0.7rem 0;
+}
+
+
 p {
     margin-block-start: 0;
     margin-block-end: 0.5rem;
@@ -327,13 +361,12 @@ a {
             var(--main-color) 20%,
             transparent
         ) !important;
+    }
 
     .fa-solid.fa-xmark {
         display: inline-flex;
         align-items: center;
-        justify-content: center;    
-        
-        }
+        justify-content: center;
     }
 }
 

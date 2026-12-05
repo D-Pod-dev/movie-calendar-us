@@ -1,10 +1,13 @@
 import { lookupTheatres, populateTheatreSidebar, updateSelectedTheatreDisplay } from './theatreLookup.js';
-import { Resizable } from './utils/resizable.js';
 import { displayStatus, displayDebugData } from './utils/dataDisplay.js';
+import { Resizable } from './utils/resizable.js';
+import { showModal, closeModal } from './utils/modal.js';
 
+// add imported functions to window (make callable from index.html)
 window.lookupTheatres = lookupTheatres;
 window.populateTheatreSidebar = populateTheatreSidebar;
 window.displayDebugData = displayDebugData;
+window.closeModal = closeModal;
 
 // make enter key submit search
 document.getElementById('theatre-query-input').addEventListener('keydown', (event) => {
@@ -37,6 +40,12 @@ dropdown.addEventListener('toggle', () => {
     };
 });
 
+// 
 document.querySelector('main').style.paddingBottom = `${panelDimensions.height}px`
 
 updateSelectedTheatreDisplay();
+
+// open domain warning modal
+if (localStorage.getItem("hideDomainWarning") !== "true" && window.location.hostname !== 'movie-calendar-us.vercel.app') {
+    showModal('domain-warning');
+};
