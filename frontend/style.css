@@ -86,7 +86,7 @@ main {
     inset: 0;
     display: flex;
     
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
 
     background-color: color-mix(
@@ -101,6 +101,7 @@ main {
 
     div {
         position: relative;
+        top: 25vh;
         padding: 1rem;
         border-radius: 20px;
         
@@ -233,7 +234,9 @@ select, input, button {
     
 }
 
-select, button {
+select, 
+button, 
+input[type="checkbox"], input[type="checkbox"] + label {
     cursor: pointer;
 }
 

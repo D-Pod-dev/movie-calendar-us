@@ -4,25 +4,37 @@ export function showModal(modalId) {
     const modal = document.getElementById(modalId);
     
     if (modalOverlay.contains(modal)) {
-        closeModal();
+        closeModals();
 
         modalOverlay.hidden = false;
         modal.hidden = false;
-
-        modalOverlay.addEventListener("click", (event) => {
-            if (event.target === modalOverlay) {
-                closeModal();
-            }
-        });
+    
     } else {
         throw new Error(`Element ID '{modalId}' does not point to an element in the modal overlay.`)
     };
 };
 
-export function closeModal() {
+export function closeModals() {
     for (const modal of modalOverlay.children) {
+        const checkbox = modal.querySelector('.dont-show-again');
+        const key = modal.dataset.hideKey;
+
+        if (checkbox && key) {
+            if (checkbox.checked) {
+                localStorage.setItem(key, 'true');
+            } else {
+                localStorage.removeItem(key);
+            }
+        }
+        
         modal.hidden = true;
     }
 
     modalOverlay.hidden = true;
 };
+
+modalOverlay.addEventListener("click", (event) => {
+    if (event.target === modalOverlay || event.target.closest('.close-button')) {
+        closeModals();
+    }
+});

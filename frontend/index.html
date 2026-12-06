@@ -9,16 +9,13 @@
     <base target="_blank">
 </head>
 <div id="modal-overlay" hidden>
-    <div id="domain-warning">
+    <div id="domain-warning" data-hide-key="hideDomainWarning">
         <h2>This website has moved.</h2>
-        <button class="close-button" onclick="
-            closeModal();
-            localStorage.setItem('hideDomainWarning', (document.getElementById('hide-domain-warning').checked) ? 'true' : 'false')
-        ">
+        <button class="close-button">
             <i class="fa-solid fa-xmark"></i>
         </button>
         <p>The new URL is: <a href="https://movie-calendar-us.vercel.app">https://movie-calendar-us.vercel.app</a>.</p>
-        <input type="checkbox" id="hide-domain-warning">
+        <input type="checkbox" id="hide-domain-warning" class="dont-show-again">
         <label for="hide-domain-warning">Don't show this again.</label>
     </div>
 </div>
