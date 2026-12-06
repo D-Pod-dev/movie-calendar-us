@@ -1,4 +1,4 @@
-# Movie Calendar Us
+# Movie Calendar US
 ![Screenshot](images/homepage.png)
 A web-scraper-based calendar for Fandango's movie showtimes.
 
