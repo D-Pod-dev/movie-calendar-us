@@ -1,8 +1,8 @@
-# AMC-calendar
+# Movie Calendar Us
 ![Screenshot](images/homepage.png)
-A web scraper-based calendar for AMC Theatres' movie showtimes.
+A web-scraper-based calendar for Fandango's movie showtimes.
 
-I'm not a huge fan of AMC Theatres' existing UI, which requires you to click through every single day to browse showtimes. Through web scraping, every page can be fetched in advance to create a structured calendar-like UI.
+I'm not a huge fan of AMC Theatres' (and many other theatre chains' websites) existing UI, which requires you to click through every single day to browse showtimes. Through web scraping, every page can be fetched in advance to create a structured calendar-like UI.
 
 ## Running the app
 ### Requirements
@@ -22,7 +22,7 @@ poetry --version
 ```
 ### Clone repository
 ```
-git clone https://github.com/D-Pod-dev/AMC-calendar.git
+git clone https://github.com/D-Pod-dev/movie-calendar-us.git
 ```
 
 ### Install dependencies
@@ -59,24 +59,27 @@ Long options (`--reload`, `--reload-dir`, `--reload-include`) are there so the a
 
 ## Project Structure
 ```
-AMC-calendar
+movie-calendar-us
 |  backend
-|  |  main.py
-|  |  theater_lookup
-|  |  |  query_builder.py  # Builds graphQL query for lookup
-|  |  |  client.py         # Sends graphQL query
-|  |  |  parser.py         # Parser theater data
-|  |  showtimes_scraper
-|  |  |  [TBD]             # lots of stuff goes here
-|  |  api
-|  |  |  routes.py         # frontend-backend connection
-|  |  models
-|  |  |  showtimes.py      # Pydantic models, if i need them
+|  |  src
+|  |  |  api
+|  |  |  |  routes.py               # frontend-backend connection
+|  |  |  theater_lookup
+|  |  |  |  fandango_theatres.json  # holds theatre data
+|  |  |  |  lookup_theatres.py      # Gets theatres from database by query
+|  |  |  |  theatre_database.py     # updates theatre database
+|  |  |  __init__.py
+|  |  |  main.py
 |  frontend
-|  |  index.html           # main page for now
-|  |  style.css            # page look pretty 🥰
-|  |  main.js              # main logic, connects page to api
-
+|  |  js
+|  |  |  utils
+|  |  |  |  dataDisplay.js          # in charge of debug panel on page
+|  |  |  |  modal.js                # makes modals
+|  |  |  |  resizable.js            # makes resizable elements
+|  |  |  main.js                    # main logic, connects page to api
+|  |  |  theatreLookup.js           # requests backend, displays results
+|  |  index.html                    # main page for now
+|  |  style.css                     # page look pretty 🥰
 ```
 
 ## Toolset
@@ -86,30 +89,13 @@ AMC-calendar
 #### Scraping Toolset:
 
  - **`requests`:** Downloads website pages.
-    ```python
-    import requests
-
-    html = requests.get(url).text
-    ```
-
- - **`BeautifulSoup`:** Parses HTML. (`lxml` is the html parser being used)
-    ```python
-    from bs4 import BeautifulSoup
-
-    soup = BeautifulSoup(html, "lxml")
-    ```
-
-#### For dynamic JS:
-If the webpage's contents are loaded using js, not static html.
- - **`Playwright` (MODERN!):** loads web pages with JS.
- - **`Selenium`:** older browser automation, use only if Playwright fails.
+ - **`BeautifulSoup`:** Parses HTML. (`lxml` is the html parser being used) 
+ - **`xml.etree.ElementTree`, `xml.dom.minidom`:** parses sitemap xml files.
 
 #### Data handling:
- - **`re` (RegEx):** pattern extraction.
- - **`json`:** "save sample outputs and inspect them."
- - **`pprint`:** pretty-print nested dictionaries.
+ - **`json`:** work with json.
 
 #### FastAPI:
 Connecting python script to JS.
- - **`fastapi`:** exposes scraped data as an api endpoint. ✅
+ - **`fastapi`:** exposes scraped data as an api endpoint.
  - **`uvicorn`:** runs the FastAPI server.
