@@ -1,12 +1,15 @@
 import json
+import os
 import time
 import xml.etree.ElementTree as ET
 from datetime import UTC
 from datetime import datetime as dt
 from pathlib import Path
 
+import psycopg
 import requests
 from bs4 import BeautifulSoup
+from dotenv import load_dotenv
 
 # from lookup_theatres import print_xml
 
@@ -62,7 +65,7 @@ def get_sitemap(max_retries:int=5):
 def pull_theatre_data(html):
     soup = BeautifulSoup(html, "html.parser")
 
-    return json.loads(soup.find("script", type="application/ld+json").text)
+    return json.loads(soup.find("script", type="application/ld+json").text) # type: ignore
 
 def construct_progress_bar(i:int, total:int, width:int=20):
     ratio = i/total
@@ -207,6 +210,60 @@ class SyncDatabase:
         
         print("Complete.")
 
+    def update_sql_database(self):
+        load_dotenv()
+
+        rows = []
+        for url, theatre in self.theatres.items():
+            address = theatre.get("address")
+            geo = theatre.get("geo")
+
+            rows.append((
+                url,
+                theatre.get("name"),
+                address.get("addressLocality"),
+                address.get("addressRegion"),
+                address.get("postalCode"),
+                address.get("streetAddress"),
+                theatre.get("amenityFeature"),
+                theatre.get("branchCode"),
+                geo.get("latitude"),
+                geo.get("longitude"),
+                theatre.get("logo"),
+                theatre.get("image"),
+                theatre.get("telephone")
+            ))
+
+        with psycopg.connect(os.environ['DATABASE_URL']) as conn:  # noqa: SIM117
+            with conn.cursor() as cur:
+                cur.execute("""
+                    DROP TABLE IF EXISTS theatres;
+                    
+                    CREATE TABLE theatres (
+                        url             TEXT PRIMARY KEY,
+                        name            TEXT NOT NULL,
+                        city            TEXT,
+                        state           TEXT,
+                        postal_code     TEXT,
+                        street          TEXT,
+                        amenities       TEXT[],
+                        chain           TEXT,
+                        latitude        DOUBLE PRECISION,
+                        longitude       DOUBLE PRECISION,
+                        logo            TEXT,
+                        image           TEXT,
+                        telephone       TEXT
+                    );
+                """)
+
+                cur.execute("TRUNCATE theatres")
+
+                cur.executemany("""
+                    INSERT INTO theatres 
+                    (url, name, city, state, postal_code, street, amenities, chain, latitude, longitude, logo, image, telephone)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """, rows)
+
 if __name__ == "__main__":
     sync = SyncDatabase()
 
@@ -214,4 +271,6 @@ if __name__ == "__main__":
     # sync.get_theatre_facets()
     # sync.update_database()
 
-    sync.run()
+    sync.update_sql_database()
+
+    # sync.run()
