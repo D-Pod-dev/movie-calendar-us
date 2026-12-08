@@ -254,15 +254,25 @@ class SyncDatabase:
                         image           TEXT,
                         telephone       TEXT
                     );
-                """)
 
-                cur.execute("TRUNCATE theatres")
+                    CREATE TABLE IF NOT EXISTS last_updated (
+                        table_name TEXT PRIMARY KEY,
+                        timestamp TIMESTAMP
+                    );
+                """)
 
                 cur.executemany("""
                     INSERT INTO theatres 
                     (url, name, city, state, postal_code, street, amenities, chain, latitude, longitude, logo, image, telephone)
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """, rows)
+
+                cur.execute("""
+                    INSERT INTO last_updated (table_name, timestamp)
+                    VALUES (%s, %s)
+                    ON CONFLICT (table_name)
+                    DO UPDATE SET timestamp = EXCLUDED.timestamp
+                """, ("theatres", _get_current_time()))
 
 if __name__ == "__main__":
     sync = SyncDatabase()
