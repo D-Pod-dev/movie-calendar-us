@@ -17,6 +17,7 @@ dependencies = [
     "psycopg[binary,pool] (>=3.3.10,<4.0.0)",
     "python-dotenv (>=1.2.4,<2.0.0)",
     "dotenv (>=0.9.9,<0.10.0)",
+    "zipcodes (>=3.0.1,<4.0.0)",
 ]
 
 [tool.poetry]

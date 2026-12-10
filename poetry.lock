@@ -3512,7 +3512,23 @@ files = [
     {file = "websockets-17.4.tar.gz", hash = "sha256:09d3939b70df0c8ad2da145ebd50978bccaee1d565e838b0e7921a34d38571eb"},
 ]
 
+[[package]]
+name = "zipcodes"
+version = "3.0.1"
+description = "Query U.S. state zipcodes without SQLite."
+optional = false
+python-versions = ">=3.9"
+groups = ["main"]
+files = [
+    {file = "zipcodes-3.0.1-cp39-abi3-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl", hash = "sha256:ed5710da31e9712c623d1f07269e784f56f01b8116cf512f2b72df3c946751c5"},
+    {file = "zipcodes-3.0.1-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:9ca0d3a17cec753ca648dc6c9563120425ceaafd1fdbe9f6bcc667da6e8bb025"},
+    {file = "zipcodes-3.0.1-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:9bc4a6a39f2f1ee7a106e9b35058afebd0048f83286f9c933c033888c3c00dc4"},
+    {file = "zipcodes-3.0.1-cp39-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:946dd0e3d131da4aa06ed75f07cd861f2a5a1f360cf14cfe703e912ce7c190cc"},
+    {file = "zipcodes-3.0.1-cp39-abi3-win_amd64.whl", hash = "sha256:304b660ba91e3d455736166f5a36e92832d9273d0508e8a63f816dc619bd7725"},
+    {file = "zipcodes-3.0.1.tar.gz", hash = "sha256:6e3798254039063df8d0ac13dc6514893d1ba991070577079db056e36b022ca1"},
+]
+
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13"
-content-hash = "b088dd06534121e0fba2f4aeb48e9fbf30f2fc5227c4df09c19d102b01885fc0"
+content-hash = "e0c3a04ab05c65e9df4bbe333f61a7383c06e908516b681381df03b704e35d8f"

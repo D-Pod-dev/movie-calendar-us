@@ -36,6 +36,12 @@ def print_xml(xml):
         ET.dump(xml)
         # print(minidom.parseString(ET.tostring(xml, encoding="unicode")).toprettyxml(indent=" "*2))
 
+def city_search(city):
+    pass
+
+def new_theatre_lookup(latitued, longitude):
+    pass
+
 def lookup_theatres(query: str, search_by:str = "city", count: int = 10):
     if search_by == "city":
         get_field = lambda t: t["address"]["addressLocality"]
