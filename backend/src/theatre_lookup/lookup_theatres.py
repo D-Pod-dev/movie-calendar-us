@@ -1,10 +1,27 @@
 import json
+import os
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from xml.dom import minidom
 
-# import requests
+from dotenv import load_dotenv
+from psycopg_pool import ConnectionPool
 from rapidfuzz import fuzz
+
+load_dotenv()
+
+DATABASE_URL = os.environ['DATABASE_URL']
+
+pool: ConnectionPool | None = None
+
+def open_pool():
+    global pool
+    pool = ConnectionPool(DATABASE_URL, open=True)
+
+def close_pool():
+    if pool is not None:
+        pool.close()
+
 
 json_path = Path(__file__).parent / "fandango_theatres.json"
 

@@ -14,7 +14,7 @@ async def theatre_lookup(query:str, searchBy:str, resultCount:int = 10):
         return lookup_theatres(query, searchBy, resultCount)
     except HTTPError as e:
         raise HTTPException(
-            status_code=e.response.status_code,
+            status_code=e.response.status_code, # type: ignore
             detail=str(e)
         )
     except Exception as e:  # noqa: BLE001
