@@ -5,11 +5,11 @@ import xml.etree.ElementTree as ET
 from datetime import UTC
 from datetime import datetime as dt
 
-import psycopg
 import requests
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
-from psycopg.rows import DictRow, dict_row
+from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 # from lookup_theatres import print_xml
 
@@ -19,8 +19,8 @@ DATABASE_URL = os.environ['DATABASE_URL']
 
 TIME_FORMAT_STR = "%m/%d/%Y %I:%M:%S %p"
 
-def _str_to_date(str: str) -> dt:
-    return dt.strptime(str, TIME_FORMAT_STR)  # noqa: DTZ007
+def _str_to_date(s: str) -> dt:
+    return dt.strptime(s, TIME_FORMAT_STR)  # noqa: DTZ007
 
 def get_sitemap(max_retries:int=5):
     for attempt in range(max_retries):
@@ -80,7 +80,7 @@ def construct_progress_bar(i:int, total:int, width:int=20):
 
 class SyncDatabase:
     def __init__(self):
-        self.connection_pool = psycopg.ConnectionPool(DATABASE_URL, open=False)
+        self.connection_pool = ConnectionPool(DATABASE_URL, kwargs={"row_factory": dict_row})
         
         with self._connect() as conn:
             conn.execute("""
@@ -90,11 +90,14 @@ class SyncDatabase:
                 );
             """)
 
-    def _connect(self) -> psycopg.Connection[DictRow]:
-        conn = self.connection_pool.connect()
-        conn.row_factory = dict_row
+    def __enter__(self):
+        return self
 
-        return conn
+    def __exit__(self, exc_type, exc, tb):
+        self.connection_pool.close()
+
+    def _connect(self):
+        return self.connection_pool.connection()
 
     def run(self, force_update=False):
         print("Checking last updated...", end=" ")
@@ -129,7 +132,7 @@ class SyncDatabase:
         print(f"Database update complete in {dt.now()-self.start_time}")  # noqa: DTZ005
 
     def load_sitemap(self):
-        self.sitemap = get_sitemap();
+        self.sitemap = get_sitemap()
         
     def is_out_of_date(self) -> bool:
         if self.last_updated is None:
@@ -165,6 +168,11 @@ class SyncDatabase:
 
     def update_sql_database(self):
         rows = []
+
+        if not hasattr(self, "theatres"):
+            print("No scraped theatres.")
+            return
+
         for theatre in self.theatres.values():
             address = theatre.get("address") or {}
             geo = theatre.get("geo") or {}
@@ -221,12 +229,12 @@ class SyncDatabase:
                 """, ("theatres", self.last_checked))
 
 if __name__ == "__main__":
-    sync = SyncDatabase()
+    with SyncDatabase() as sync:
 
-    # GET THEATRE FACETS ONLY
-    # sync.get_theatre_facets()
-    # sync.update_database()
+        # GET THEATRE FACETS ONLY
+        # sync.get_theatre_facets()
+        # sync.update_database()
 
-    # sync.update_sql_database()
+        # sync.update_sql_database()
 
-    sync.run()
+        sync.run()
