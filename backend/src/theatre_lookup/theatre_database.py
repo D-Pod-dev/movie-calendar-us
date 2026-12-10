@@ -80,6 +80,8 @@ def construct_progress_bar(i:int, total:int, width:int=20):
 
 class SyncDatabase:
     def __init__(self):
+        self.connection_pool = psycopg.ConnectionPool(DATABASE_URL, open=False)
+        
         with self._connect() as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS last_updated (
@@ -89,7 +91,10 @@ class SyncDatabase:
             """)
 
     def _connect(self) -> psycopg.Connection[DictRow]:
-        return psycopg.connect(DATABASE_URL, row_factory=dict_row) # type: ignore
+        conn = self.connection_pool.connect()
+        conn.row_factory = dict_row
+
+        return conn
 
     def run(self, force_update=False):
         print("Checking last updated...", end=" ")
