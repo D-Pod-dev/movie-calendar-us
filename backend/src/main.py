@@ -2,7 +2,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
-from theatre_lookup import lookup_theatres
+
+from src.theatre_lookup import lookup_theatres
 
 from .api.routes import router
 
