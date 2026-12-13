@@ -4,6 +4,7 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import UTC
 from datetime import datetime as dt
+from xml.dom import minidom
 
 import requests
 from bs4 import BeautifulSoup
@@ -11,13 +12,18 @@ from dotenv import load_dotenv
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-# from lookup_theatres import print_xml
-
 load_dotenv()
 
 DATABASE_URL = os.environ['DATABASE_URL']
 
 TIME_FORMAT_STR = "%m/%d/%Y %I:%M:%S %p"
+
+def print_xml(xml):
+    if type(xml) == str:
+        print(minidom.parseString(xml).toprettyxml(indent=" "*4))
+    elif type(xml) == ET.Element:
+        ET.dump(xml)
+        # print(minidom.parseString(ET.tostring(xml, encoding="unicode")).toprettyxml(indent=" "*2))
 
 def _str_to_date(s: str) -> dt:
     return dt.strptime(s, TIME_FORMAT_STR)  # noqa: DTZ007

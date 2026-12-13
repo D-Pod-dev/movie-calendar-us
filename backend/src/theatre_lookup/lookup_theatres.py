@@ -1,12 +1,13 @@
 import json
 import os
-import xml.etree.ElementTree as ET
 from pathlib import Path
-from xml.dom import minidom
 
+import zipcodes
 from dotenv import load_dotenv
 from psycopg_pool import ConnectionPool
-from rapidfuzz import fuzz
+from rapidfuzz import fuzz, process, utils
+
+# DATABASE
 
 load_dotenv()
 
@@ -22,6 +23,7 @@ def close_pool():
     if pool is not None:
         pool.close()
 
+# JSON FILE
 
 json_path = Path(__file__).parent / "fandango_theatres.json"
 
@@ -29,18 +31,49 @@ with open(json_path) as db:
     theatres_database = json.load(db)
     theatres_list = theatres_database["theatres"]
 
-def print_xml(xml):
-    if type(xml) == str:
-        print(minidom.parseString(xml).toprettyxml(indent=" "*4))
-    elif type(xml) == ET.Element:
-        ET.dump(xml)
-        # print(minidom.parseString(ET.tostring(xml, encoding="unicode")).toprettyxml(indent=" "*2))
+# NEW LOOKUP
 
-def city_search(city):
+cities = {}
+
+def get_cities():
+    for code in zipcodes.list_all():
+        if not all([
+            code['zip_code_type'] == 'STANDARD',
+            code['active'],
+            code['lat'] and code['long']
+        ]):
+            continue
+
+        city_name = f"{code['city']}, {code['state']}"
+        if city_name not in cities:
+            cities[city_name] = []
+
+        cities[city_name].append(code)
+
+    for city, codes in cities.items():
+        avg_coords = {
+            'lat': sum([float(code['lat']) for code in codes])/len(codes),
+            'long': sum([float(code['long']) for code in codes])/len(codes)
+        }
+
+        cities[city] = avg_coords
+
+def city_search(search_term):
+    results = process.extract(
+        query=search_term,
+        choices=list(cities),
+        scorer=fuzz.WRatio,
+        processor=utils.default_process,
+        limit=10,
+        score_cutoff=80
+    )
+
+    return results
+
+def new_theatre_lookup(latitude, longitude):
     pass
 
-def new_theatre_lookup(latitued, longitude):
-    pass
+# LEGACY LOOKUP
 
 def lookup_theatres(query: str, search_by:str = "city", count: int = 10):
     if search_by == "city":
@@ -68,5 +101,13 @@ def get_theatre(theatre_url):
     except KeyError:
         return None
 
+get_cities()
+
 if __name__ == "__main__":
-    print(json.dumps(lookup_theatres("Seattle"), indent=4))
+    while True:
+        search_term = input("Search for a city (Enter to quit): ")
+
+        if search_term == "":
+            break
+
+        print(city_search(search_term))
