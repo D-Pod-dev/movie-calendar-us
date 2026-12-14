@@ -68,7 +68,7 @@ def city_search(search_term):
         scorer=fuzz.WRatio,
         processor=utils.default_process,
         limit=10,
-        score_cutoff=80
+        score_cutoff=85
     )
 
     results = [

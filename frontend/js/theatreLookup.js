@@ -150,8 +150,8 @@ export function chooseCityDialog(cities) {
     const resultsContainer = document.getElementById('location-results');
 
     console.log(cities.length)
-
-    if (!cities) {
+    
+    if (!cities.length) {
         resultsContainer.innerHTML = "No matching cities, check for typos in your search term.";
         resultsContainer.hidden = false;
     } else {
