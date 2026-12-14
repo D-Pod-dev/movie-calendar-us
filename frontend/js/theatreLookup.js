@@ -1,4 +1,4 @@
-import { displayStatus, displayDebugData } from './utils/dataDisplay.js';
+import { displayStatus, displayDebugData, displayResponse } from './utils/dataDisplay.js';
 
 const searchButton = document.getElementById('theatre-search-button');
 const defaultTheatreSearchButtonText = searchButton.textContent;
@@ -21,7 +21,7 @@ export function updateSelectedTheatreDisplay() {
     
     document.getElementById('selected-theatre-message').innerHTML = 
     (selectedTheatre !== null) ? 
-    `<b>Your Theatre:</b> <button onclick="populateTheatreSidebar('${selectedTheatre.url}')" class="theatre">${selectedTheatre.name} - ${selectedTheatre.address.addressLocality}</button>`
+    `<b>Your Theatre:</b> <button onclick="populateTheatreSidebar('${selectedTheatre.url}')" class="selectable">${selectedTheatre.name} - ${selectedTheatre.address.addressLocality}</button>`
     : 'No theatre selected yet.';
 
     const selectTheatreButton = document.getElementById("select-theatre-button");
@@ -88,44 +88,54 @@ export function displayTheatreResults(theatres) {
     const resultsContainer = document.getElementById('theatre-list');
 
     document.getElementById("theatre-results").hidden = false;
+    document.getElementById("location-results").hidden = true;
     
+    // resultsContainer.innerHTML = theatres.map((theatre, index) =>     
+    //         ( // if the first result's ratio is less than the relevance cutoff - no perfect matches
+    //             (index === 0 && theatre.ratio <= relevanceCutoff) ?
+
+    //             (`<p style='margin-left: 1rem;'>No perfect matches. `+
+    //                 // make an element that will suggest changing search-by term and refocus to it on click
+    //                 `(<span class="refocus" id="focus-search-by-input" tabindex="0"
+    //                     onclick="document.getElementById('search-by-input').focus();"
+    //                     >Maybe try changing the search filter?</span>)
+    //                 </p>`
+    //             )
+                
+    //             : ""
+    //         )    
+    //         +
+    //         ( // dropdown containing non-matches rendered before first non-matching result
+    //             (theatre.ratio <= relevanceCutoff && 
+    //             (index === 0 || theatres[index-1].ratio > relevanceCutoff)) ?
+
+    //             (`<details id='less-relevant-theatre-results'>
+    //                 <summary>Less relevant results (${theatres.length-index}) - click to show/hide</summary>`
+    //             )
+                
+    //             : ""
+    //         )
+    //         + // render theater result (this iterates through results, remember?)
+    //         `<li><button class="selectable" onclick="populateTheatreSidebar('${theatre.url}');">
+    //             <b>${theatre.name}</b>
+    //              - 
+    //             ${theatre.address.addressLocality}
+    //         </button></li>`
+    //         +
+    //         ( // close less relevant results details if it's the last result AND there were imperfect matches
+    //             (index === theatres.length-1 && theatre.ratio <= 60) ?
+    //             "</details>"
+    //             : ""
+    //         )
+    //     ).join('');
+
     resultsContainer.innerHTML = theatres.map((theatre, index) =>     
-            ( // if the first result's ratio is less than the relevance cutoff - no perfect matches
-                (index === 0 && theatre.ratio <= relevanceCutoff) ?
-
-                (`<p style='margin-left: 1rem;'>No perfect matches. `+
-                    // make an element that will suggest changing search-by term and refocus to it on click
-                    `(<span class="refocus" id="focus-search-by-input" tabindex="0"
-                        onclick="document.getElementById('search-by-input').focus();"
-                        >Maybe try changing the search filter?</span>)
-                    </p>`
-                )
-                
-                : ""
-            )    
-            +
-            ( // dropdown containing non-matches rendered before first non-matching result
-                (theatre.ratio <= relevanceCutoff && 
-                (index === 0 || theatres[index-1].ratio > relevanceCutoff)) ?
-
-                (`<details id='less-relevant-theatre-results'>
-                    <summary>Less relevant results (${theatres.length-index}) - click to show/hide</summary>`
-                )
-                
-                : ""
-            )
-            + // render theater result (this iterates through results, remember?)
-            `<li><button class="theatre" onclick="populateTheatreSidebar('${theatre.url}');">
+            `<li><button class="selectable" onclick="populateTheatreSidebar('${theatre.url}');">
                 <b>${theatre.name}</b>
                  - 
-                ${theatre.address.addressLocality}
+                ${theatre.city}, ${theatre.state}
             </button></li>`
-            +
-            ( // close less relevant results details if it's the last result AND there were imperfect matches
-                (index === theatres.length-1 && theatre.ratio <= 60) ?
-                "</details>"
-                : ""
-            )
+            
         ).join('');
 
         // make the search-by refocus keyboard accessible
@@ -136,27 +146,82 @@ export function displayTheatreResults(theatres) {
         })
 }
 
+export function chooseCityDialog(cities) {
+    const resultsContainer = document.getElementById('location-results');
+
+    console.log(cities.length)
+
+    if (!cities) {
+        resultsContainer.innerHTML = "No matching cities, check for typos in your search term.";
+        resultsContainer.hidden = false;
+    } else {
+        if (cities.length > 1) {
+            const citiesHTML = cities.map((city) => 
+                `<li>
+                    <button class="selectable"
+                    onclick="getTheatresByCoords(${city.latitude}, ${city.longitude})">${city.name}</button>
+                </li>`
+            ).join("")
+
+            resultsContainer.innerHTML = `
+                <p>Matching cities:</p>
+                <ul>
+                    ${citiesHTML}
+                </ul>
+            `
+
+            resultsContainer.hidden = false;
+        } else {
+            getTheatresByCoords(cities[0].latitude, cities[0].longitude);
+            return
+        };
+    }
+
+    document.getElementById("theatre-results").hidden = true;
+};
+
 export async function lookupTheatres() {
     let query = document.getElementById('theatre-query-input').value;
     let searchBy = document.getElementById('search-by-input').value;
-    let resultCount = document.getElementById('theatre-result-count').value;
+
+    if (searchBy !== "city") {
+        alert("This search isn't implemented yet.")
+        return
+    }
 
     let loadingTimeout = indicateSearching();
-    
-    const response = await fetch(`/api/theatre-lookup?${new URLSearchParams({ query, searchBy, resultCount})}`);
-    
-    const data = await response.json();
-    
-    // render color-coded status code
-    displayStatus(response.status);
+
+    const cityResults = await lookupCity(query);
+
+    console.log(cityResults)
+
+    chooseCityDialog(cityResults);
+
     clearTimeout(loadingTimeout);
     resetTheatreSearchButton();
-    
-    // report result of API call
-    if (response.ok) {
-        displayDebugData(data);
-        displayTheatreResults(data);
-    } else {
-        displayDebugData(data.detail);
-    };
 };
+
+export async function lookupCity(query) {
+    const response = await fetch(`/api/lookup-city?${new URLSearchParams({ query })}`);
+    const data = await response.json();
+
+    displayResponse(response, data);
+
+    return data;
+};
+
+export async function getTheatresByCoords(lat, long) {
+    let loadingTimeout = indicateSearching();
+    let resultCount = document.getElementById('theatre-result-count').value;
+    
+    console.log(lat, long)
+
+    const response = await fetch(`/api/lookup-theatres-by-coords?${new URLSearchParams({ lat, long, resultCount })}`); // line 199
+    const data = await response.json();
+
+    clearTimeout(loadingTimeout);
+    resetTheatreSearchButton();
+
+    displayResponse(response, data);
+    displayTheatreResults(data);
+}

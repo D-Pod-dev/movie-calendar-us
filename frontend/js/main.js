@@ -1,4 +1,4 @@
-import { lookupTheatres, populateTheatreSidebar, updateSelectedTheatreDisplay } from './theatreLookup.js';
+import { lookupTheatres, populateTheatreSidebar, updateSelectedTheatreDisplay, getTheatresByCoords } from './theatreLookup.js';
 import { displayStatus, displayDebugData } from './utils/dataDisplay.js';
 import { Resizable } from './utils/resizable.js';
 import { showModal, closeModals } from './utils/modal.js';
@@ -8,6 +8,7 @@ window.lookupTheatres = lookupTheatres;
 window.populateTheatreSidebar = populateTheatreSidebar;
 window.displayDebugData = displayDebugData;
 window.closeModals = closeModals;
+window.getTheatresByCoords = getTheatresByCoords;
 
 // make enter key submit search
 document.getElementById('theatre-query-input').addEventListener('keydown', (event) => {

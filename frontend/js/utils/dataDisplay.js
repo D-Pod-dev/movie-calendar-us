@@ -23,3 +23,12 @@ export function displayDebugData(data) {
     document.getElementById('theatre-debug-data').textContent = JSON.stringify(data, null, 2);
 };
 
+export function displayResponse(response, data) {
+    displayStatus(response.status);
+
+    if (response.ok) {
+        displayDebugData(data);
+    } else {
+        displayDebugData(data.detail);
+    };
+};

@@ -19,6 +19,8 @@ pool: ConnectionPool | None = None
 def open_pool():
     global pool
     pool = ConnectionPool(DATABASE_URL, open=True)
+    print(__name__)
+    print(pool)
 
 def close_pool():
     if pool is not None:
@@ -69,14 +71,14 @@ def city_search(search_term):
         score_cutoff=80
     )
 
-    """
-    results = {
-        result[0]: {
-            "latitude": result[1],
-            "longitude": result[2]
-        } for result in results}
-    """
-
+    results = [
+        {
+            "name": result[0],
+            "latitude": cities[result[0]]['lat'],
+            "longitude": cities[result[0]]['long'],
+            "score": result[1]
+        } for result in results]
+    
     return results
 
 def zip_search(zip_code):
@@ -85,7 +87,8 @@ def zip_search(zip_code):
     except ValueError:
         return None
 
-def lookup_theatres(latitude: float, longitude: float, count:int=10):
+def lookup_theatres_by_coords(latitude: float, longitude: float, count:int=10):
+    print(__name__)
     with pool.connection() as conn: # type: ignore
         conn.row_factory = dict_row # type: ignore
 
@@ -137,22 +140,24 @@ get_cities()
 if __name__ == "__main__":
     open_pool()
 
-    while True:
-        search_term = input("Search for a city (Enter to quit): ")
+    # while True:
+    #     search_term = input("Search for a city (Enter to quit): ")
 
-        if search_term == "":
-            break
+    #     if search_term == "":
+    #         break
 
-        city_results = city_search(search_term)
-        print(city_results)
+    #     city_results = city_search(search_term)
+    #     print(city_results)
 
-        if city_results:
-            city = city_results[0][0]
+    #     if city_results:
+    #         city = city_results[0][0]
             
-            res = lookup_theatres(*cities[city].values())
+    #         res = lookup_theatres_by_coords(*cities[city].values())
 
-            print(res)
+    #         print(res)
             
-            # print([res[url][]])
+    #         # print([res[url][]])
+
+    print(lookup_theatres_by_coords(42.11300833333333, 72.55635833333334))
 
     close_pool()

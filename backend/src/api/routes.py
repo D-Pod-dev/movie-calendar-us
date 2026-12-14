@@ -1,10 +1,9 @@
 from fastapi import APIRouter
 from fastapi.exceptions import HTTPException
-
-from ..theatre_lookup.lookup_theatres import (
+from src.theatre_lookup.lookup_theatres import (
     city_search,
     get_theatre,
-    lookup_theatres,
+    lookup_theatres_by_coords,
     zip_search,
 )
 
@@ -36,7 +35,7 @@ async def _lookup_city(query:str):
     except Exception as e:  # noqa: BLE001
         raise HTTPException(
             status_code=500,
-            detail=e
+            detail=str(e)
         )
 
 @router.get("/api/lookup-zip")
@@ -46,17 +45,17 @@ async def _lookup_zip(query:str):
     except Exception as e:  # noqa: BLE001
         raise HTTPException(
             status_code=500,
-            detail=e
+            detail=str(e)
         )
 
-@router.get("/api/lookup-theatres")
-async def _lookup_theatres(lat:float, long:float, resultCount:int):
+@router.get("/api/lookup-theatres-by-coords")
+async def _lookup_theatres_by_coords(lat:float, long:float, resultCount:int):
     try:
-        return lookup_theatres(lat, long, resultCount)
+        return lookup_theatres_by_coords(lat, long, resultCount)
     except Exception as e: # noqa
         raise HTTPException(
             status_code=500,
-            detail=e
+            detail=str(e)
         )
 
 @router.get("/api/get-theatre-by-id")
