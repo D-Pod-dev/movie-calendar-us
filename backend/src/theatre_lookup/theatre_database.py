@@ -47,6 +47,8 @@ def get_sitemap(max_retries:int=5):
             print(f"Something went wrong ({status_code} status code). Retrying in {timeout} seconds")
             time.sleep(timeout)
             continue
+
+    response.encoding = 'utf-8'
     
     sitemap_str = response.text
     sitemap = ET.fromstring(sitemap_str)
@@ -233,6 +235,27 @@ class SyncDatabase:
                     ON CONFLICT (table_name)
                     DO UPDATE SET timestamp = EXCLUDED.timestamp
                 """, ("theatres", self.last_checked))
+
+    def repair_mojibake_in_urls(self):
+        with self._connect() as conn:
+            rows = conn.execute("SELECT url FROM theatres;").fetchall()
+
+            print(type(rows))
+
+            for row in rows:
+                url = row["url"]
+                
+                try:
+                    new_url = url.encode('latin-1').decode('utf-8')
+                except (UnicodeEncodeError, UnicodeDecodeError):
+                    continue
+
+                if new_url == url:
+                    continue
+
+                print(f"{url} => {new_url}")
+                
+                conn.execute("UPDATE theatres SET url = %s WHERE url = %s;", (new_url, url))
 
 if __name__ == "__main__":
     with SyncDatabase() as sync:
