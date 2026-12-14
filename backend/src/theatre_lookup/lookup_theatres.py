@@ -4,6 +4,7 @@ from pathlib import Path
 
 import zipcodes
 from dotenv import load_dotenv
+from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 from rapidfuzz import fuzz, process, utils
 
@@ -68,10 +69,32 @@ def city_search(search_term):
         score_cutoff=80
     )
 
+    """
+    results = {
+        result[0]: {
+            "latitude": result[1],
+            "longitude": result[2]
+        } for result in results}
+    """
+
     return results
 
-def new_theatre_lookup(latitude, longitude):
-    pass
+def lookup_theatre_by_coords(latitude: float, longitude: float):
+    with pool.connection() as conn: # type: ignore
+        conn.row_factory = dict_row # type: ignore
+
+        res = conn.execute("""
+            SELECT *,
+            ST_Distance(
+                ST_SetSRID(ST_Makepoint(longitude, latitude), 4326)::geography,
+                ST_SetSRID(ST_Makepoint(%s, %s), 4326)::geography
+            ) as distance_meters
+            FROM theatres
+            ORDER BY distance_meters ASC
+            LIMIT 10;
+        """, (longitude, latitude)).fetchall()
+
+        return [{field: t[field] for field in ['name', 'url', 'city', 'state', 'distance_meters']} for t in res] # type: ignore
 
 # LEGACY LOOKUP
 
@@ -104,10 +127,24 @@ def get_theatre(theatre_url):
 get_cities()
 
 if __name__ == "__main__":
+    open_pool()
+
     while True:
         search_term = input("Search for a city (Enter to quit): ")
 
         if search_term == "":
             break
 
-        print(city_search(search_term))
+        city_results = city_search(search_term)
+        print(city_results)
+
+        if city_results:
+            city = city_results[0][0]
+            
+            res = lookup_theatre_by_coords(*cities[city].values())
+
+            print(res)
+            
+            # print([res[url][]])
+
+    close_pool()
