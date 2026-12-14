@@ -79,7 +79,13 @@ def city_search(search_term):
 
     return results
 
-def lookup_theatre_by_coords(latitude: float, longitude: float):
+def zip_search(zip_code):
+    try:
+        return zipcodes.matching(zip_code)
+    except ValueError:
+        return None
+
+def lookup_theatres(latitude: float, longitude: float, count:int=10):
     with pool.connection() as conn: # type: ignore
         conn.row_factory = dict_row # type: ignore
 
@@ -91,11 +97,12 @@ def lookup_theatre_by_coords(latitude: float, longitude: float):
             ) as distance_meters
             FROM theatres
             ORDER BY distance_meters ASC
-            LIMIT 10;
-        """, (longitude, latitude)).fetchall()
+            LIMIT %s;
+        """, (longitude, latitude, count)).fetchall()
 
         return [{field: t[field] for field in ['name', 'url', 'city', 'state', 'distance_meters']} for t in res] # type: ignore
 
+"""
 # LEGACY LOOKUP
 
 def lookup_theatres(query: str, search_by:str = "city", count: int = 10):
@@ -117,6 +124,7 @@ def lookup_theatres(query: str, search_by:str = "city", count: int = 10):
     )
 
     return matches[:count]
+"""
 
 def get_theatre(theatre_url):
     try:
@@ -141,7 +149,7 @@ if __name__ == "__main__":
         if city_results:
             city = city_results[0][0]
             
-            res = lookup_theatre_by_coords(*cities[city].values())
+            res = lookup_theatres(*cities[city].values())
 
             print(res)
             
