@@ -8,7 +8,8 @@ export function showModal(modalId) {
 
         modalOverlay.hidden = false;
         modal.hidden = false;
-    
+
+        modal.querySelector('.close-button').focus();
     } else {
         throw new Error(`Element ID '{modalId}' does not point to an element in the modal overlay.`)
     };

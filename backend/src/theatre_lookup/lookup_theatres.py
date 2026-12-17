@@ -18,9 +18,7 @@ pool: ConnectionPool | None = None
 
 def open_pool():
     global pool
-    pool = ConnectionPool(DATABASE_URL, open=True)
-    print(__name__)
-    print(pool)
+    pool = ConnectionPool(DATABASE_URL, check=ConnectionPool.check_connection)
 
 def close_pool():
     if pool is not None:
@@ -78,6 +76,10 @@ def city_search(search_term):
             "longitude": cities[result[0]]['long'],
             "score": result[1]
         } for result in results]
+
+    for result in results:
+        if result['score'] == 100:
+            return [result]
     
     return results
 
@@ -88,7 +90,6 @@ def zip_search(zip_code):
         return None
 
 def lookup_theatres_by_coords(latitude: float, longitude: float, count:int=10):
-    print(__name__)
     with pool.connection() as conn: # type: ignore
         conn.row_factory = dict_row # type: ignore
 

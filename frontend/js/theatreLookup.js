@@ -21,7 +21,7 @@ export function updateSelectedTheatreDisplay() {
     
     document.getElementById('selected-theatre-message').innerHTML = 
     (selectedTheatre !== null) ? 
-    `<b>Your Theatre:</b> <button onclick="populateTheatreSidebar('${selectedTheatre.url}')" class="selectable">${selectedTheatre.name} - ${selectedTheatre.address.addressLocality}</button>`
+    `<b>Your Theatre:</b> <button onclick="populateTheatreSidebar('${selectedTheatre.url}')" class="selectable">${selectedTheatre.name} - ${selectedTheatre.address.addressLocality}, ${selectedTheatre.address.addressRegion}</button>`
     : 'No theatre selected yet.';
 
     const selectTheatreButton = document.getElementById("select-theatre-button");
@@ -81,55 +81,24 @@ function capitalCase(str) {
     ).join(' ');
 }
 
-export function displayTheatreResults(theatres) {
+export function displayTheatreResults(theatres, query=null) {
     // minimum ratio value that defines what results are matches
     const relevanceCutoff = 75;
     
+    const heading = document.getElementById('theatre-results').querySelector('h2');
+    const searchInput = document.getElementById('theatre-query-input');
     const resultsContainer = document.getElementById('theatre-list');
 
     document.getElementById("theatre-results").hidden = false;
     document.getElementById("location-results").hidden = true;
     
-    // resultsContainer.innerHTML = theatres.map((theatre, index) =>     
-    //         ( // if the first result's ratio is less than the relevance cutoff - no perfect matches
-    //             (index === 0 && theatre.ratio <= relevanceCutoff) ?
+    heading.textContent = `Theatre Results ${(query !== null)? `for ${query}`: ''}:`
 
-    //             (`<p style='margin-left: 1rem;'>No perfect matches. `+
-    //                 // make an element that will suggest changing search-by term and refocus to it on click
-    //                 `(<span class="refocus" id="focus-search-by-input" tabindex="0"
-    //                     onclick="document.getElementById('search-by-input').focus();"
-    //                     >Maybe try changing the search filter?</span>)
-    //                 </p>`
-    //             )
-                
-    //             : ""
-    //         )    
-    //         +
-    //         ( // dropdown containing non-matches rendered before first non-matching result
-    //             (theatre.ratio <= relevanceCutoff && 
-    //             (index === 0 || theatres[index-1].ratio > relevanceCutoff)) ?
-
-    //             (`<details id='less-relevant-theatre-results'>
-    //                 <summary>Less relevant results (${theatres.length-index}) - click to show/hide</summary>`
-    //             )
-                
-    //             : ""
-    //         )
-    //         + // render theater result (this iterates through results, remember?)
-    //         `<li><button class="selectable" onclick="populateTheatreSidebar('${theatre.url}');">
-    //             <b>${theatre.name}</b>
-    //              - 
-    //             ${theatre.address.addressLocality}
-    //         </button></li>`
-    //         +
-    //         ( // close less relevant results details if it's the last result AND there were imperfect matches
-    //             (index === theatres.length-1 && theatre.ratio <= 60) ?
-    //             "</details>"
-    //             : ""
-    //         )
-    //     ).join('');
-
-    resultsContainer.innerHTML = theatres.map((theatre, index) =>     
+    if (query !== null) {
+        searchInput.value = query;
+    }
+    
+    resultsContainer.innerHTML = theatres.map((theatre) =>     
             `<li><button class="selectable" onclick="populateTheatreSidebar('${theatre.url}');">
                 <b>${theatre.name}</b>
                  - 
@@ -137,13 +106,8 @@ export function displayTheatreResults(theatres) {
             </button></li>`
             
         ).join('');
-
-        // make the search-by refocus keyboard accessible
-        document.getElementById('focus-search-by-input')?.addEventListener('keydown', function(e) {
-            if (e.key === "Enter") {
-                this.click();
-            };
-        })
+    
+    heading.focus()
 }
 
 export function chooseCityDialog(cities) {
@@ -159,7 +123,7 @@ export function chooseCityDialog(cities) {
             const citiesHTML = cities.map((city) => 
                 `<li>
                     <button class="selectable"
-                    onclick="getTheatresByCoords(${city.latitude}, ${city.longitude})">${city.name}</button>
+                    onclick="getTheatresByCoords(${city.latitude}, ${city.longitude}, '${city.name}')">${city.name}</button>
                 </li>`
             ).join("")
 
@@ -172,7 +136,7 @@ export function chooseCityDialog(cities) {
 
             resultsContainer.hidden = false;
         } else {
-            getTheatresByCoords(cities[0].latitude, cities[0].longitude);
+            getTheatresByCoords(cities[0].latitude, cities[0].longitude, cities[0].name);
             return
         };
     }
@@ -210,7 +174,7 @@ export async function lookupCity(query) {
     return data;
 };
 
-export async function getTheatresByCoords(lat, long) {
+export async function getTheatresByCoords(lat, long, query=null) {
     let loadingTimeout = indicateSearching();
     let resultCount = document.getElementById('theatre-result-count').value;
     
@@ -223,5 +187,5 @@ export async function getTheatresByCoords(lat, long) {
     resetTheatreSearchButton();
 
     displayResponse(response, data);
-    displayTheatreResults(data);
+    displayTheatreResults(data, query);
 }
