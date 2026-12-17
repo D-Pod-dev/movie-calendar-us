@@ -89,6 +89,28 @@ def zip_search(zip_code):
     except ValueError:
         return None
 
+def name_search(name, limit=10):
+    score_cutoff = 0.3
+
+    with pool.connection() as conn:
+        conn.row_factory = dict_row
+
+        res = conn.execute("""
+            SELECT *, similarity(name, %(name)s) AS score
+            FROM theatres
+            WHERE similarity(name, %(name)s) > %(score_cutoff)s
+            ORDER BY similarity(name, %(name)s) DESC
+            LIMIT %(limit)s;
+        """,
+        {
+            "name": name,
+            "limit": limit,
+            "score_cutoff": score_cutoff
+        }
+        ).fetchall()
+
+    return res
+
 def lookup_theatres_by_coords(latitude: float, longitude: float, count:int=10):
     with pool.connection() as conn: # type: ignore
         conn.row_factory = dict_row # type: ignore
@@ -141,24 +163,15 @@ get_cities()
 if __name__ == "__main__":
     open_pool()
 
-    # while True:
-    #     search_term = input("Search for a city (Enter to quit): ")
+    while True:
+        search_term = input("\nSearch for a theatre name (Enter to quit): ")
 
-    #     if search_term == "":
-    #         break
+        if search_term == "":
+            break
 
-    #     city_results = city_search(search_term)
-    #     print(city_results)
+        results = name_search(search_term)
 
-    #     if city_results:
-    #         city = city_results[0][0]
-            
-    #         res = lookup_theatres_by_coords(*cities[city].values())
-
-    #         print(res)
-            
-    #         # print([res[url][]])
-
-    print(lookup_theatres_by_coords(42.11300833333333, 72.55635833333334))
+        for result in results:
+            print(f"{result['name']}: {result['score']}")
 
     close_pool()
