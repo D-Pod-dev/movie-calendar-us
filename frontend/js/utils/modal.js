@@ -1,9 +1,15 @@
 export const modalOverlay = document.getElementById('modal-overlay');
 
+let lastFocused = null;
+
 export function showModal(modalId) {
     const modal = document.getElementById(modalId);
-    
+
     if (modalOverlay.contains(modal)) {
+        if (!modalOverlay.contains(document.activeElement)) {
+            lastFocused = document.activeElement;
+        }
+        
         closeModals();
 
         modalOverlay.hidden = false;
@@ -16,22 +22,28 @@ export function showModal(modalId) {
 };
 
 export function closeModals() {
+    const wasOpen = !modalOverlay.hidden;
+    
     for (const modal of modalOverlay.children) {
-        const checkbox = modal.querySelector('.dont-show-again');
-        const key = modal.dataset.hideKey;
+        if (wasOpen) {
+            const checkbox = modal.querySelector('.dont-show-again');
+            const key = modal.dataset.hideKey;
 
-        if (checkbox && key) {
-            if (checkbox.checked) {
-                localStorage.setItem(key, 'true');
-            } else {
-                localStorage.removeItem(key);
+            if (checkbox && key) {
+                if (checkbox.checked) {
+                    localStorage.setItem(key, 'true');
+                } else {
+                    localStorage.removeItem(key);
+                }
             }
-        }
-        
+        };
+
         modal.hidden = true;
     }
 
     modalOverlay.hidden = true;
+
+    if (wasOpen) lastFocused?.focus();
 };
 
 modalOverlay.addEventListener("click", (event) => {
