@@ -102,7 +102,7 @@ export function displayTheatreResults(theatres, query=null) {
     document.getElementById("theatre-results").hidden = false;
     document.getElementById("location-results").hidden = true;
     
-    heading.textContent = `Theatre Results ${(query !== null)? `for ${query}`: ''}:`
+    heading.textContent = `Theatre Results ${(query !== null)? `for '${query}'`: ''}:`
 
     if (query !== null) {
         searchInput.value = query;
@@ -161,7 +161,7 @@ export async function lookupTheatres() {
     let searchBy = document.getElementById('search-by-input').value;
     const implementedSearchFilters = {
         'city': lookupCity, 
-        // 'name': lookupName
+        'name': lookupName
     }
 
     if (!(searchBy in implementedSearchFilters)) {
@@ -184,15 +184,18 @@ export async function lookupCity(query) {
 
     displayResponse(response, data);
 
-    console.log(data);
-
     await chooseCityDialog(data);
 
     return
 };
 
 export async function lookupName(query) {
-    return
+    const response = await fetch(`/api/lookup-name?${new URLSearchParams({ query })}`);
+    const data = await response.json()
+
+    displayResponse(response, data);
+
+    displayTheatreResults(data, query);
 };
 
 export async function getTheatresByCoords(lat, long, query=null) {

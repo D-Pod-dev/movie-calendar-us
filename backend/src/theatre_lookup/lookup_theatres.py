@@ -59,13 +59,13 @@ def get_cities():
 
         cities[city] = avg_coords
 
-def city_search(search_term):
+def city_search(search_term, limit=10):
     results = process.extract(
         query=search_term,
         choices=list(cities),
         scorer=fuzz.WRatio,
         processor=utils.default_process,
-        limit=10,
+        limit=limit,
         score_cutoff=85
     )
 
