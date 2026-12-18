@@ -59,14 +59,14 @@ def get_cities():
 
         cities[city] = avg_coords
 
-def city_search(search_term, limit=10):
+def city_search(search_term):
     results = process.extract(
         query=search_term,
         choices=list(cities),
         scorer=fuzz.WRatio,
         processor=utils.default_process,
-        limit=limit,
-        score_cutoff=85
+        limit=10,
+        score_cutoff=86
     )
 
     results = [
@@ -111,7 +111,7 @@ def name_search(name, limit=10):
 
     return res
 
-def lookup_theatres_by_coords(latitude: float, longitude: float, count:int=10):
+def lookup_theatres_by_coords(latitude: float, longitude: float, limit:int=10):
     with pool.connection() as conn: # type: ignore
         conn.row_factory = dict_row # type: ignore
 
@@ -124,7 +124,7 @@ def lookup_theatres_by_coords(latitude: float, longitude: float, count:int=10):
             FROM theatres
             ORDER BY distance_meters ASC
             LIMIT %s;
-        """, (longitude, latitude, count)).fetchall()
+        """, (longitude, latitude, limit)).fetchall()
 
         return [{field: t[field] for field in ['name', 'url', 'city', 'state', 'distance_meters']} for t in res] # type: ignore
 

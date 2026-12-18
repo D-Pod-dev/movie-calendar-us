@@ -149,7 +149,7 @@ export async function chooseCityDialog(cities) {
             await getTheatresByCoords(cities[0].latitude, cities[0].longitude, cities[0].name);
             return
         };
-    }
+    };
 
     document.getElementById("theatre-results").hidden = true;
 
@@ -157,8 +157,8 @@ export async function chooseCityDialog(cities) {
 };
 
 export async function lookupTheatres() {
-    let query = document.getElementById('theatre-query-input').value;
-    let searchBy = document.getElementById('search-by-input').value;
+    const query = document.getElementById('theatre-query-input').value;
+    const searchBy = document.getElementById('search-by-input').value;
     const implementedSearchFilters = {
         'city': lookupCity, 
         'zip': lookupZip,
@@ -167,11 +167,11 @@ export async function lookupTheatres() {
 
     if (!(searchBy in implementedSearchFilters)) {
         alert("This search isn't implemented yet.")
-        return
+        return;
     };
-    
+
     let searchTimeout = startTheatreSearch();
-    
+
     try {
         await implementedSearchFilters[searchBy](query);
     } finally {
@@ -213,7 +213,9 @@ export async function lookupZip(query) {
 }
 
 export async function lookupName(query) {
-    const response = await fetch(`/api/lookup-name?${new URLSearchParams({ query })}`);
+    const limit = document.getElementById('theatre-result-count').value;
+
+    const response = await fetch(`/api/lookup-name?${new URLSearchParams({ query, limit })}`);
     const data = await response.json()
 
     displayResponse(response, data);
@@ -224,14 +226,14 @@ export async function lookupName(query) {
 };
 
 export async function getTheatresByCoords(lat, long, query=null) {
-    let resultCount = document.getElementById('theatre-result-count').value;
+    const limit = document.getElementById('theatre-result-count').value;
     
-    console.log(lat, long)
+    console.log(lat, long);
 
     let loadingTimeout = startTheatreSearch();
 
     try {
-        const response = await fetch(`/api/lookup-theatres-by-coords?${new URLSearchParams({ lat, long, resultCount })}`); // line 199
+        const response = await fetch(`/api/lookup-theatres-by-coords?${new URLSearchParams({ lat, long, limit })}`);
         const data = await response.json();
     
         displayResponse(response, data);

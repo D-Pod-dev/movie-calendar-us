@@ -50,9 +50,9 @@ async def _lookup_zip(query:str):
         )
 
 @router.get("/api/lookup-name")
-async def _lookup_name(query:str):
+async def _lookup_name(query:str, limit:int = 10):
     try:
-        return name_search(query)
+        return name_search(query, limit)
     except Exception as e:  # noqa: BLE001
         raise HTTPException(
             status_code=500,
@@ -60,9 +60,9 @@ async def _lookup_name(query:str):
         )
 
 @router.get("/api/lookup-theatres-by-coords")
-async def _lookup_theatres_by_coords(lat:float, long:float, resultCount:int):
+async def _lookup_theatres_by_coords(lat:float, long:float, limit:int):
     try:
-        return lookup_theatres_by_coords(lat, long, resultCount)
+        return lookup_theatres_by_coords(lat, long, limit)
     except Exception as e: # noqa
         raise HTTPException(
             status_code=500,
