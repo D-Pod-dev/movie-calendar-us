@@ -92,8 +92,8 @@ def zip_search(zip_code):
 def name_search(name, limit=10):
     score_cutoff = 0.3
 
-    with pool.connection() as conn:
-        conn.row_factory = dict_row
+    with pool.connection() as conn: # type: ignore
+        conn.row_factory = dict_row # type: ignore
 
         res = conn.execute("""
             SELECT *, similarity(name, %(name)s) AS score
@@ -172,6 +172,6 @@ if __name__ == "__main__":
         results = name_search(search_term)
 
         for result in results:
-            print(f"{result['name']}: {result['score']}")
+            print(f"{result['name']}: {result['score']}") # type: ignore
 
     close_pool()

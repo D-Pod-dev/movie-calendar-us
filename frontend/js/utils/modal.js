@@ -11,7 +11,7 @@ export function showModal(modalId) {
 
         modal.querySelector('.close-button').focus();
     } else {
-        throw new Error(`Element ID '{modalId}' does not point to an element in the modal overlay.`)
+        throw new Error(`Element ID '${modalId}' does not point to an element in the modal overlay.`)
     };
 };
 
@@ -36,6 +36,12 @@ export function closeModals() {
 
 modalOverlay.addEventListener("click", (event) => {
     if (event.target === modalOverlay || event.target.closest('.close-button')) {
+        closeModals();
+    }
+});
+
+document.addEventListener("keydown", (event) => {
+    if (!modalOverlay.hidden && event.key === 'Escape') {
         closeModals();
     }
 });
