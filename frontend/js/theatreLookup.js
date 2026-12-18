@@ -102,7 +102,7 @@ export function displayTheatreResults(theatres, query=null) {
     document.getElementById("theatre-results").hidden = false;
     document.getElementById("location-results").hidden = true;
     
-    heading.textContent = `Theatre Results ${(query !== null)? `for '${query}'`: ''}:`
+    heading.textContent = `Theatre Results${(query !== null)? ` for '${query}'`: ''}:`
 
     if (query !== null) {
         searchInput.value = query;
@@ -161,6 +161,7 @@ export async function lookupTheatres() {
     let searchBy = document.getElementById('search-by-input').value;
     const implementedSearchFilters = {
         'city': lookupCity, 
+        'zip': lookupZip,
         'name': lookupName
     }
 
@@ -189,6 +190,28 @@ export async function lookupCity(query) {
     return
 };
 
+export async function lookupZip(query) {
+    const response = await fetch(`/api/lookup-zip?${new URLSearchParams({ query })}`);
+    const data = await response.json();
+
+    displayResponse(response, data);
+    
+    if (data) {
+        const zip = data[0];
+        
+        getTheatresByCoords(parseFloat(zip.lat), parseFloat(zip.long), query);
+    } else {
+        const locationResults = document.getElementById('location-results');
+        
+        document.getElementById('theatre-results').hidden = true;
+        
+        locationResults.innerHTML = "<p>No matching zip codes. Check your search term for typos.</p>";
+        locationResults.hidden = false;
+    };
+
+    return;
+}
+
 export async function lookupName(query) {
     const response = await fetch(`/api/lookup-name?${new URLSearchParams({ query })}`);
     const data = await response.json()
@@ -196,6 +219,8 @@ export async function lookupName(query) {
     displayResponse(response, data);
 
     displayTheatreResults(data, query);
+
+    return
 };
 
 export async function getTheatresByCoords(lat, long, query=null) {
