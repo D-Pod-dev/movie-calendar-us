@@ -3,17 +3,27 @@ import { displayStatus, displayDebugData, displayResponse } from './utils/dataDi
 const searchButton = document.getElementById('theatre-search-button');
 const defaultTheatreSearchButtonText = searchButton.textContent;
 
-export function indicateSearching() {
+export function startTheatreSearch() {
     searchButton.disabled = true;
     
+    // scopeName = arguments.callee.caller? arguments.callee.caller.name : 'global'
+    // alert(`search started`)
+
     return setTimeout(() => {
         searchButton.textContent = "Searching...";
     }, 300);
 };
 
-export function resetTheatreSearchButton() {
+export function resetTheatreSearch(searchTimeout) {
+    clearTimeout(searchTimeout)
+    
     searchButton.disabled = false;
     searchButton.textContent = defaultTheatreSearchButtonText;
+    
+    // scopeName = arguments.callee.caller? arguments.callee.caller.name : 'global'
+    // alert(`search reset`)
+
+    return
 }
 
 export function updateSelectedTheatreDisplay() {
@@ -110,7 +120,7 @@ export function displayTheatreResults(theatres, query=null) {
     heading.focus()
 }
 
-export function chooseCityDialog(cities) {
+export async function chooseCityDialog(cities) {
     const resultsContainer = document.getElementById('location-results');
 
     console.log(cities.length)
@@ -136,33 +146,36 @@ export function chooseCityDialog(cities) {
 
             resultsContainer.hidden = false;
         } else {
-            getTheatresByCoords(cities[0].latitude, cities[0].longitude, cities[0].name);
+            await getTheatresByCoords(cities[0].latitude, cities[0].longitude, cities[0].name);
             return
         };
     }
 
     document.getElementById("theatre-results").hidden = true;
+
+    return
 };
 
 export async function lookupTheatres() {
     let query = document.getElementById('theatre-query-input').value;
     let searchBy = document.getElementById('search-by-input').value;
-
-    if (searchBy !== "city") {
-        alert("This search isn't implemented yet.")
-        return
+    const implementedSearchFilters = {
+        'city': lookupCity, 
+        // 'name': lookupName
     }
 
-    let loadingTimeout = indicateSearching();
-
-    const cityResults = await lookupCity(query);
-
-    console.log(cityResults)
-
-    chooseCityDialog(cityResults);
-
-    clearTimeout(loadingTimeout);
-    resetTheatreSearchButton();
+    if (!(searchBy in implementedSearchFilters)) {
+        alert("This search isn't implemented yet.")
+        return
+    };
+    
+    let searchTimeout = startTheatreSearch();
+    
+    try {
+        await implementedSearchFilters[searchBy](query);
+    } finally {
+        resetTheatreSearch(searchTimeout);
+    };
 };
 
 export async function lookupCity(query) {
@@ -171,21 +184,33 @@ export async function lookupCity(query) {
 
     displayResponse(response, data);
 
-    return data;
+    console.log(data);
+
+    await chooseCityDialog(data);
+
+    return
+};
+
+export async function lookupName(query) {
+    return
 };
 
 export async function getTheatresByCoords(lat, long, query=null) {
-    let loadingTimeout = indicateSearching();
     let resultCount = document.getElementById('theatre-result-count').value;
     
     console.log(lat, long)
 
-    const response = await fetch(`/api/lookup-theatres-by-coords?${new URLSearchParams({ lat, long, resultCount })}`); // line 199
-    const data = await response.json();
+    let loadingTimeout = startTheatreSearch();
 
-    clearTimeout(loadingTimeout);
-    resetTheatreSearchButton();
+    try {
+        const response = await fetch(`/api/lookup-theatres-by-coords?${new URLSearchParams({ lat, long, resultCount })}`); // line 199
+        const data = await response.json();
+    
+        displayResponse(response, data);
+        displayTheatreResults(data, query);
+    } finally {
+        resetTheatreSearch(loadingTimeout);
+    };
 
-    displayResponse(response, data);
-    displayTheatreResults(data, query);
+    return
 }

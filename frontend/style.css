@@ -234,13 +234,18 @@ select, input, button {
         var(--background-color)
     );
     border-radius: 4px;
-    
 }
 
 select, 
 button, 
 input[type="checkbox"], input[type="checkbox"] + label {
     cursor: pointer;
+
+    &:disabled {
+        color: var(--disabled-color);
+        
+        cursor: not-allowed !important;
+    }
 }
 
 select {
