@@ -44,19 +44,17 @@
             <button id="theatre-search-button" onclick="lookupTheatres()">Search</button>
             <details id="theatre-lookup-options">
                 <summary>More options</summary>
-                <!-- <p> -->
+                <p>
                     <label for="theatre-result-count">Number of results:</label>
                     <input id="theatre-result-count" type="number" min="1" value="10" placeholder="e.g. 10">
-                <!-- </p> -->
+                </p>
                 <!-- THEATRE FILTER FOR LATER -->
-                <!-- <p>
-                    <br>
+                <p>
                     <select id="filter-by-theatre-chain">
                         <option value="" disabled selected hidden>Filter by theatre chain</option>
-                        <option value="AMC">AMC</option>
-                        <option value="Regal">Regal</option>
+                        <!-- options loaded with js -->
                     </select>
-                </p> -->
+                </p>
             </details>
             <button class="close-button" onclick="document.getElementById('theatre-lookup').hidden=true;">
                 <i class="fa-solid fa-xmark"></i>

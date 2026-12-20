@@ -3,6 +3,21 @@ import { displayStatus, displayDebugData, displayResponse } from './utils/dataDi
 const searchButton = document.getElementById('theatre-search-button');
 const defaultTheatreSearchButtonText = searchButton.textContent;
 
+export async function loadChainFilters() {
+    const response = await fetch('/api/get-chains');
+    const data = await response.json()
+
+    console.log(data);
+
+    const chainFilterDropdown = document.getElementById('filter-by-theatre-chain');
+
+    Object.entries(data).forEach((entry) => {
+        chainFilterDropdown.add(new Option(`${entry[0]} (${entry[1]})`, entry[0]))
+    });
+
+    return
+}
+
 export function startTheatreSearch() {
     searchButton.disabled = true;
     
@@ -244,3 +259,5 @@ export async function getTheatresByCoords(lat, long, query=null) {
 
     return
 }
+
+loadChainFilters();
