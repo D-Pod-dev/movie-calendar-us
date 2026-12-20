@@ -244,7 +244,7 @@ input[type="checkbox"], input[type="checkbox"] + label {
     &:disabled {
         color: var(--disabled-color);
         
-        cursor: not-allowed !important;
+        cursor: default !important;
     }
 }
 

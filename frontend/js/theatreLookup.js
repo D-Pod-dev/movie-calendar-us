@@ -31,7 +31,7 @@ export function updateSelectedTheatreDisplay() {
     
     document.getElementById('selected-theatre-message').innerHTML = 
     (selectedTheatre !== null) ? 
-    `<b>Your Theatre:</b> <button onclick="populateTheatreSidebar('${selectedTheatre.url}')" class="selectable">${selectedTheatre.name} - ${selectedTheatre.address.addressLocality}, ${selectedTheatre.address.addressRegion}</button>`
+    `<b>Your Theatre:</b> <button onclick="populateTheatreSidebar('${selectedTheatre.url}')" class="selectable">${selectedTheatre.name} - ${selectedTheatre.city}, ${selectedTheatre.state}</button>`
     : 'No theatre selected yet.';
 
     const selectTheatreButton = document.getElementById("select-theatre-button");
@@ -64,7 +64,7 @@ export async function populateTheatreSidebar(theatreURL) {
     heading.textContent = theatre.name;
     header.querySelector('#fandango-link').href = theatre.url;
 
-    const address = `${theatre.address.streetAddress}, ${theatre.address.addressLocality}, ${theatre.address.addressRegion}`;
+    const address = `${theatre.street}, ${theatre.city}, ${theatre.state}`;
     dataTemplate.querySelector('#address').textContent = address;
     
     if (localStorage.getItem("selectedTheatre")!==null && JSON.parse(localStorage.getItem("selectedTheatre")).url === theatreURL) {

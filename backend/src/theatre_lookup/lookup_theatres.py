@@ -1,6 +1,4 @@
-import json
 import os
-from pathlib import Path
 
 import zipcodes
 from dotenv import load_dotenv
@@ -23,14 +21,6 @@ def open_pool():
 def close_pool():
     if pool is not None:
         pool.close()
-
-# JSON FILE
-
-json_path = Path(__file__).parent / "fandango_theatres.json"
-
-with open(json_path) as db:
-    theatres_database = json.load(db)
-    theatres_list = theatres_database["theatres"]
 
 # NEW LOOKUP
 
@@ -128,34 +118,18 @@ def lookup_theatres_by_coords(latitude: float, longitude: float, limit:int=10):
 
         return [{field: t[field] for field in ['name', 'url', 'city', 'state', 'distance_meters']} for t in res] # type: ignore
 
-"""
-# LEGACY LOOKUP
-
-def lookup_theatres(query: str, search_by:str = "city", count: int = 10):
-    if search_by == "city":
-        get_field = lambda t: t["address"]["addressLocality"]
-    else:
-        get_field = lambda t: t[search_by]
-
-    matches = sorted(
-        ({
-            "ratio": fuzz.token_set_ratio(query.lower(),
-            get_field(theatres_list[theatre_url]).lower()), 
-            **theatres_list[theatre_url],
-            "url": theatre_url
-        } for theatre_url in theatres_list),
-
-        key=lambda theatre: theatre["ratio"],
-        reverse=True
-    )
-
-    return matches[:count]
-"""
-
 def get_theatre(theatre_url):
-    try:
-        return {**theatres_list[theatre_url], "url": theatre_url}
-    except KeyError:
+    with pool.connection() as conn:
+        conn.row_factory = dict_row
+        
+        result = conn.execute("""
+            SELECT * FROM theatres
+            WHERE url = %(url)s;
+        """, {'url': theatre_url}).fetchall()
+
+    if result:
+        return result[0]
+    else:
         return None
 
 get_cities()
@@ -163,15 +137,6 @@ get_cities()
 if __name__ == "__main__":
     open_pool()
 
-    while True:
-        search_term = input("\nSearch for a theatre name (Enter to quit): ")
-
-        if search_term == "":
-            break
-
-        results = name_search(search_term)
-
-        for result in results:
-            print(f"{result['name']}: {result['score']}") # type: ignore
+    print(get_theatre('askdjf;lkjasdf'))
 
     close_pool()
