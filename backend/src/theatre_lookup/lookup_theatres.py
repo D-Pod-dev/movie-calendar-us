@@ -49,6 +49,19 @@ def get_cities():
 
         cities[city] = avg_coords
 
+def get_chains():
+    with pool.connection() as conn:
+        result = conn.execute("""
+            SELECT chain, COUNT(chain) AS count 
+            FROM theatres 
+            GROUP BY chain 
+            ORDER BY count DESC;
+        """).fetchall()
+
+    result = {chain[0]: chain[1] for chain in result}
+
+    return result
+
 def city_search(search_term):
     results = process.extract(
         query=search_term,
@@ -137,6 +150,6 @@ get_cities()
 if __name__ == "__main__":
     open_pool()
 
-    print(get_theatre('askdjf;lkjasdf'))
+    print(get_chains())
 
     close_pool()

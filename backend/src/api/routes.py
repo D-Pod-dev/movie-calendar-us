@@ -2,6 +2,7 @@ from fastapi import APIRouter
 from fastapi.exceptions import HTTPException
 from src.theatre_lookup.lookup_theatres import (
     city_search,
+    get_chains,
     get_theatre,
     lookup_theatres_by_coords,
     name_search,
@@ -9,25 +10,6 @@ from src.theatre_lookup.lookup_theatres import (
 )
 
 router = APIRouter()
-
-"""
-@router.get("/api/theatre-lookup")
-async def theatre_lookup(query:str, searchBy:str, resultCount:int = 10):
-    try:
-        if not isinstance(resultCount, int):
-            resultCount = 10
-        return lookup_theatres(query, searchBy, resultCount)
-    except HTTPError as e:
-        raise HTTPException(
-            status_code=e.response.status_code, # type: ignore
-            detail=str(e)
-        )
-    except Exception as e:  # noqa: BLE001
-        raise HTTPException(
-            status_code=500,
-            detail=str(e)
-        )
-"""
 
 @router.get("/api/lookup-city")
 async def _lookup_city(query:str):
@@ -73,6 +55,16 @@ async def _lookup_theatres_by_coords(lat:float, long:float, limit:int):
 async def _get_theatre_by_url(theatreURL):
     try:
         return get_theatre(theatreURL)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+@router.get("/api/get-chains")
+async def _get_chains():
+    try:
+        return get_chains()
     except Exception as e:  # noqa: BLE001
         raise HTTPException(
             status_code=500,
