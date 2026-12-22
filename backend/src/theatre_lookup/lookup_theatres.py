@@ -50,7 +50,7 @@ def get_cities():
         cities[city] = avg_coords
 
 def get_chains():
-    with pool.connection() as conn:
+    with pool.connection() as conn: # type: ignore
         result = conn.execute("""
             SELECT chain, COUNT(chain) AS count 
             FROM theatres 
@@ -92,50 +92,56 @@ def zip_search(zip_code):
     except ValueError:
         return None
 
-def name_search(name, limit=10):
+def name_search(name, limit=10, theatre_chains:list[str]=[]):  # noqa: B006
     score_cutoff = 0.3
 
     with pool.connection() as conn: # type: ignore
-        conn.row_factory = dict_row # type: ignore
-
-        res = conn.execute("""
+        cur = conn.cursor(row_factory=dict_row)
+        res = cur.execute("""
             SELECT *, similarity(name, %(name)s) AS score
             FROM theatres
-            WHERE similarity(name, %(name)s) > %(score_cutoff)s
+            WHERE similarity(name, %(name)s) > %(score_cutoff)s AND (%(theatreChains)s::text[] IS NULL OR chain = ANY(%(theatreChains)s))
             ORDER BY similarity(name, %(name)s) DESC
             LIMIT %(limit)s;
         """,
         {
             "name": name,
             "limit": limit,
-            "score_cutoff": score_cutoff
+            "score_cutoff": score_cutoff,
+            "theatre_chains": theatre_chains or None
         }
         ).fetchall()
 
     return res
 
-def lookup_theatres_by_coords(latitude: float, longitude: float, limit:int=10):
+def lookup_theatres_by_coords(latitude: float, longitude: float, limit:int=10, theatre_chains:list[str]=[]):  # noqa: B006
     with pool.connection() as conn: # type: ignore
-        conn.row_factory = dict_row # type: ignore
-
-        res = conn.execute("""
+        cur = conn.cursor(row_factory=dict_row)
+        
+        res = cur.execute("""
             SELECT *,
             ST_Distance(
                 ST_SetSRID(ST_Makepoint(longitude, latitude), 4326)::geography,
-                ST_SetSRID(ST_Makepoint(%s, %s), 4326)::geography
+                ST_SetSRID(ST_Makepoint(%(longitude)s, %(latitude)s), 4326)::geography
             ) as distance_meters
             FROM theatres
+            WHERE (%(theatre_chains)s::text[] IS NULL OR chain = ANY(%(theatre_chains)s))
             ORDER BY distance_meters ASC
-            LIMIT %s;
-        """, (longitude, latitude, limit)).fetchall()
+            LIMIT %(limit)s;
+        """, {
+            "longitude": longitude, 
+            "latitude": latitude, 
+            "limit": limit, 
+            "theatre_chains": theatre_chains or None
+        }
+        ).fetchall()
 
         return [{field: t[field] for field in ['name', 'url', 'city', 'state', 'distance_meters']} for t in res] # type: ignore
 
 def get_theatre(theatre_url):
-    with pool.connection() as conn:
-        conn.row_factory = dict_row
-        
-        result = conn.execute("""
+    with pool.connection() as conn: # type: ignore
+        cur = conn.cursor(row_factory=dict_row)
+        result = cur.execute("""
             SELECT * FROM theatres
             WHERE url = %(url)s;
         """, {'url': theatre_url}).fetchall()

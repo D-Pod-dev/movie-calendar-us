@@ -40,18 +40,19 @@
                     <option value="name">name</option>
                 </select>:
             </label>
-            <input id="theatre-query-input" type="text" placeholder='Enter theatre city'>
-            <button id="theatre-search-button" onclick="lookupTheatres()">Search</button>
+            <input id="theatre-query-input" type="text" oninput="document.getElementById('theatre-search-button').disabled = (!this.value);" placeholder='Enter theatre city'>
+            <button id="theatre-search-button" disabled onclick="lookupTheatres()">Search</button>
             <details id="theatre-lookup-options">
                 <summary>More options</summary>
                 <p>
                     <label for="theatre-result-count">Number of results:</label>
-                    <input id="theatre-result-count" type="number" min="1" value="10" placeholder="e.g. 10">
+                    <input id="theatre-result-count" type="number" min="1" value="10" placeholder="e.g. 10" onchange="lookupTheatres()">
                 </p>
                 <!-- THEATRE FILTER FOR LATER -->
                 <p>
-                    <select id="filter-by-theatre-chain">
-                        <option value="" disabled selected hidden>Filter by theatre chain</option>
+                    <label for="filter-by-theatre-chain">Filter by theatre chain: </label>
+                    <select id="filter-by-theatre-chain" onchange="lookupTheatres()">
+                        <option value="">All</option>
                         <!-- options loaded with js -->
                     </select>
                 </p>

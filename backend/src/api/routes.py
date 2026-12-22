@@ -1,4 +1,6 @@
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Query
 from fastapi.exceptions import HTTPException
 from src.theatre_lookup.lookup_theatres import (
     city_search,
@@ -32,9 +34,9 @@ async def _lookup_zip(query:str):
         )
 
 @router.get("/api/lookup-name")
-async def _lookup_name(query:str, limit:int = 10):
+async def _lookup_name(query:str, limit:int=10, theatreChains: Annotated[list[str], Query()] = []):  # noqa: B006
     try:
-        return name_search(query, limit)
+        return name_search(query, limit, theatreChains)
     except Exception as e:  # noqa: BLE001
         raise HTTPException(
             status_code=500,
@@ -42,9 +44,9 @@ async def _lookup_name(query:str, limit:int = 10):
         )
 
 @router.get("/api/lookup-theatres-by-coords")
-async def _lookup_theatres_by_coords(lat:float, long:float, limit:int):
+async def _lookup_theatres_by_coords(lat:float, long:float, limit:int=10, theatreChains: Annotated[list[str], Query()] = []):  # noqa: B006
     try:
-        return lookup_theatres_by_coords(lat, long, limit)
+        return lookup_theatres_by_coords(lat, long, limit, theatreChains)
     except Exception as e: # noqa
         raise HTTPException(
             status_code=500,

@@ -123,6 +123,8 @@ export function displayTheatreResults(theatres, query=null) {
         searchInput.value = query;
     }
     
+    console.log(theatres)
+    
     resultsContainer.innerHTML = theatres.map((theatre) =>     
             `<li><button class="selectable" onclick="populateTheatreSidebar('${theatre.url}');">
                 <b>${theatre.name}</b>
@@ -173,7 +175,11 @@ export async function chooseCityDialog(cities) {
 
 export async function lookupTheatres() {
     const query = document.getElementById('theatre-query-input').value;
+    
+    if (!query) return;
+    
     const searchBy = document.getElementById('search-by-input').value;
+    
     const implementedSearchFilters = {
         'city': lookupCity, 
         'zip': lookupZip,
@@ -229,8 +235,14 @@ export async function lookupZip(query) {
 
 export async function lookupName(query) {
     const limit = document.getElementById('theatre-result-count').value;
+    const theatreChains = [document.getElementById('filter-by-theatre-chain').value].filter(Boolean);
 
-    const response = await fetch(`/api/lookup-name?${new URLSearchParams({ query, limit })}`);
+    const response = await fetch(`/api/lookup-theatres-by-coords?${
+        new URLSearchParams([
+            ...Object.entries({ query, limit }),
+            ...theatreChains.map(chain => ['theatreChains', chain])
+        ])
+    }`);
     const data = await response.json()
 
     displayResponse(response, data);
@@ -242,13 +254,19 @@ export async function lookupName(query) {
 
 export async function getTheatresByCoords(lat, long, query=null) {
     const limit = document.getElementById('theatre-result-count').value;
+    const theatreChains = [document.getElementById('filter-by-theatre-chain').value].filter(Boolean);
     
     console.log(lat, long);
 
     let loadingTimeout = startTheatreSearch();
 
     try {
-        const response = await fetch(`/api/lookup-theatres-by-coords?${new URLSearchParams({ lat, long, limit })}`);
+        const response = await fetch(`/api/lookup-theatres-by-coords?${
+            new URLSearchParams([
+                ...Object.entries({ lat, long, limit }),
+                ...theatreChains.map(chain => ['theatreChains', chain])
+            ])
+        }`);
         const data = await response.json();
     
         displayResponse(response, data);
