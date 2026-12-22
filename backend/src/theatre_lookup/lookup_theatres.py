@@ -100,7 +100,7 @@ def name_search(name, limit=10, theatre_chains:list[str]=[]):  # noqa: B006
         res = cur.execute("""
             SELECT *, similarity(name, %(name)s) AS score
             FROM theatres
-            WHERE similarity(name, %(name)s) > %(score_cutoff)s AND (%(theatreChains)s::text[] IS NULL OR chain = ANY(%(theatreChains)s))
+            WHERE similarity(name, %(name)s) > %(score_cutoff)s AND (%(theatre_chains)s::text[] IS NULL OR chain = ANY(%(theatre_chains)s))
             ORDER BY similarity(name, %(name)s) DESC
             LIMIT %(limit)s;
         """,

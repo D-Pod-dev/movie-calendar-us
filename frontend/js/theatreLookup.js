@@ -237,7 +237,7 @@ export async function lookupName(query) {
     const limit = document.getElementById('theatre-result-count').value;
     const theatreChains = [document.getElementById('filter-by-theatre-chain').value].filter(Boolean);
 
-    const response = await fetch(`/api/lookup-theatres-by-coords?${
+    const response = await fetch(`/api/lookup-name?${
         new URLSearchParams([
             ...Object.entries({ query, limit }),
             ...theatreChains.map(chain => ['theatreChains', chain])
