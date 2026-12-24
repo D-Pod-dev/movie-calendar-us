@@ -9,7 +9,7 @@ export async function loadChainFilters() {
 
     console.log(data);
 
-    const chainFilterDropdown = document.getElementById('filter-by-theatre-chain');
+    const chainFilterDropdown = document.getElementById('filter-by-theatre-chain-options');
 
     Object.entries(data).forEach((entry) => {
         chainFilterDropdown.add(new Option(`${entry[0]} (${entry[1]})`, entry[0]))

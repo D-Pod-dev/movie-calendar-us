@@ -34,7 +34,11 @@
 
         <section id="theatre-lookup" hidden>
             <label for="theatre-query-input">Search for a theatre by
-                <select id="search-by-input" onchange="document.getElementById('theatre-query-input').placeholder=`Enter theatre ${document.getElementById('search-by-input').value}`">
+                <select id="search-by-input" onchange="
+                    const searchInput = document.getElementById('theatre-query-input');
+                    searchInput.placeholder=`Enter theatre ${document.getElementById('search-by-input').value}`;
+                    searchInput.focus();
+                ">
                     <option value="city">city</option>
                     <option value="zip">zip</option>
                     <option value="name">name</option>
@@ -48,13 +52,14 @@
                     <label for="theatre-result-count">Number of results:</label>
                     <input id="theatre-result-count" type="number" min="1" value="10" placeholder="e.g. 10" onchange="lookupTheatres()">
                 </p>
-                <!-- THEATRE FILTER FOR LATER -->
                 <p>
-                    <label for="filter-by-theatre-chain">Filter by theatre chain: </label>
-                    <select id="filter-by-theatre-chain" onchange="lookupTheatres()">
-                        <option value="">All</option>
-                        <!-- options loaded with js -->
-                    </select>
+                    Filter by theatre chain:
+                    <div class="searchable-multiselect" id="filter-by-theatre-chain">
+                        <select id="filter-by-theatre-chain-options" onchange="lookupTheatres()">
+                            <option value="">All</option>
+                            <!-- options loaded with js -->
+                        </select>
+                    </div>
                 </p>
             </details>
             <button class="close-button" onclick="document.getElementById('theatre-lookup').hidden=true;">

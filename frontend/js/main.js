@@ -2,6 +2,7 @@ import { lookupTheatres, populateTheatreSidebar, updateSelectedTheatreDisplay, g
 import { displayStatus, displayDebugData } from './utils/dataDisplay.js';
 import { Resizable } from './utils/resizable.js';
 import { showModal, closeModals } from './utils/modal.js';
+import { MultiSelect, initMultiselects } from './utils/searchableMultiselect.js';
 
 // add imported functions to window (make callable from index.html)
 window.lookupTheatres = lookupTheatres;
@@ -50,3 +51,6 @@ updateSelectedTheatreDisplay();
 if (localStorage.getItem("hideDomainWarning") !== "true" && window.location.hostname !== 'movie-calendar-us.vercel.app') {
     showModal('domain-warning');
 };
+
+//
+initMultiselects();
