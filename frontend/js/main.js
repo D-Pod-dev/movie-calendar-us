@@ -1,4 +1,10 @@
-import { lookupTheatres, populateTheatreSidebar, updateSelectedTheatreDisplay, getTheatresByCoords } from './theatreLookup.js';
+import { 
+    lookupTheatres, 
+    populateTheatreSidebar, 
+    updateSelectedTheatreDisplay, 
+    getTheatresByCoords, 
+    loadChainFilters
+} from './theatreLookup.js';
 import { displayStatus, displayDebugData } from './utils/dataDisplay.js';
 import { Resizable } from './utils/resizable.js';
 import { showModal, closeModals } from './utils/modal.js';
@@ -52,5 +58,5 @@ if (localStorage.getItem("hideDomainWarning") !== "true" && window.location.host
     showModal('domain-warning');
 };
 
-//
+await loadChainFilters();
 initMultiselects();

@@ -9,10 +9,10 @@ export async function loadChainFilters() {
 
     console.log(data);
 
-    const chainFilterDropdown = document.getElementById('filter-by-theatre-chain-options');
+    const chainFilterDropdown = document.getElementById('filter-by-theatre-chain');
 
     Object.entries(data).forEach((entry) => {
-        chainFilterDropdown.add(new Option(`${entry[0]} (${entry[1]})`, entry[0]))
+        chainFilterDropdown.append(new Option(`${entry[0]} (${entry[1]})`, entry[0]))
     });
 
     return
@@ -235,7 +235,7 @@ export async function lookupZip(query) {
 
 export async function lookupName(query) {
     const limit = document.getElementById('theatre-result-count').value;
-    const theatreChains = [document.getElementById('filter-by-theatre-chain').value].filter(Boolean);
+    const theatreChains = document.getElementById('filter-by-theatre-chain').value.filter(Boolean);
 
     const response = await fetch(`/api/lookup-name?${
         new URLSearchParams([
@@ -254,7 +254,7 @@ export async function lookupName(query) {
 
 export async function getTheatresByCoords(lat, long, query=null) {
     const limit = document.getElementById('theatre-result-count').value;
-    const theatreChains = [document.getElementById('filter-by-theatre-chain').value].filter(Boolean);
+    const theatreChains = document.getElementById('filter-by-theatre-chain').value.filter(Boolean);
     
     console.log(lat, long);
 
@@ -277,5 +277,3 @@ export async function getTheatresByCoords(lat, long, query=null) {
 
     return
 }
-
-loadChainFilters();

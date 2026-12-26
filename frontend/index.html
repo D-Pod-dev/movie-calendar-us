@@ -54,12 +54,9 @@
                 </p>
                 <p>
                     Filter by theatre chain:
-                    <div class="searchable-multiselect" id="filter-by-theatre-chain">
-                        <select id="filter-by-theatre-chain-options" onchange="lookupTheatres()">
-                            <option value="">All</option>
-                            <!-- options loaded with js -->
-                        </select>
-                    </div>
+                    <span class="searchable-multiselect" id="filter-by-theatre-chain" onclose="lookupTheatres();">
+                        <!-- options loaded with js -->
+                    </span>
                 </p>
             </details>
             <button class="close-button" onclick="document.getElementById('theatre-lookup').hidden=true;">

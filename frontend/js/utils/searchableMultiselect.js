@@ -6,12 +6,105 @@ export class MultiSelect {
         Object.defineProperty(element, 'value', {
             get: () => {return this.value}
         });
+
+        this.initElements();
+        this.addListeners();
+        this.close();
+    }
+
+    initElements() {
+        this.element.tabIndex = -1;
+        
+        this.openButton = document.createElement('button');
+        this.openButton.type = 'button';
+        
+        this.element.append(this.openButton);
+
+        this.textInput = document.createElement('input');
+        this.textInput.type = 'text';
+        this.textInput.placeholder = 'Search for an option';
+
+        this.element.append(this.textInput);
+
+        this.optionsContainer = document.createElement('div');
+        this.optionsContainer.className = 'options-container';
+
+        this.optionsList = document.createElement('div');
+        this.optionsList.className = 'options-list';
+        
+        for (const givenOptionElement of this.element.querySelectorAll('option')) {
+            const optionElement = document.createElement('label')
+            optionElement.className = 'multiselect-option';
+            
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.value = givenOptionElement.value;
+            
+            optionElement.append(checkbox);
+            optionElement.append(givenOptionElement.textContent);
+            
+            givenOptionElement.hidden = true;
+
+            this.optionsList.append(optionElement);
+        }
+        
+        this.optionsContainer.append(this.optionsList);
+        this.element.append(this.optionsContainer);
+    }
+
+    addListeners() {
+        this.openButton.addEventListener('click', () => {
+            this.open()
+        });
+        
+        this.element.addEventListener('focusout', (event) => {
+            if (!this.element.contains(event.relatedTarget)) {
+                if (!this.optionsContainer.hidden) this.element.dispatchEvent(new Event('close'));
+                this.close();
+            }
+        })
+
+        this.textInput.addEventListener('input', () => {
+            this.filter();
+        })
+    }
+
+    open() {
+        this.textInput.hidden = false;
+        this.optionsContainer.hidden = false;
+        
+        this.textInput.focus();
+        
+        this.openButton.hidden = true;
+    }
+
+    close() {
+        this.textInput.hidden = true;
+        this.textInput.value = '';
+        this.optionsContainer.hidden = true;
+        
+        const curValues = this.element.value;
+        this.openButton.textContent = (!curValues.length)? "Select..." : curValues.join(', ');
+        this.openButton.hidden = false;
+    }
+
+    filter() {
+        const searchContent = this.textInput.value.toLowerCase();
+        
+        this.optionsList.querySelectorAll('label').forEach((label) => {
+            label.hidden = (!(
+                label.textContent.toLowerCase().includes(searchContent) || 
+                label.querySelector('input[type=checkbox]').value.toLowerCase().includes(searchContent)))
+        })
     }
 
     get value() {
-        const value = this.element.querySelector('select').value;
-        console.log(value)
-        return value;
+        const values = Array.from(
+            this.optionsList.querySelectorAll('input[type="checkbox"]:checked'),
+            checkbox => checkbox.value
+        )
+        console.log(values)
+        return values;
     }
 };
 
