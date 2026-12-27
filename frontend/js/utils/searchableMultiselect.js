@@ -26,6 +26,13 @@ export class MultiSelect {
 
         this.element.append(this.textInput);
 
+        this.clearButton = document.createElement('button');
+        this.clearButton.className = 'clear-selection';
+        this.clearButton.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        this.clearButton.hidden = true;
+
+        this.element.append(this.clearButton)
+
         this.optionsContainer = document.createElement('div');
         this.optionsContainer.className = 'options-container';
 
@@ -67,6 +74,14 @@ export class MultiSelect {
         this.textInput.addEventListener('input', () => {
             this.filter();
         })
+
+        this.element.addEventListener('change', () => {
+            this.clearButton.hidden = (!this.element.value.length);
+        })
+
+        this.clearButton.addEventListener('click', () => {
+            this.clear();
+        })
     }
 
     open() {
@@ -76,6 +91,8 @@ export class MultiSelect {
         this.textInput.focus();
         
         this.openButton.hidden = true;
+
+        this.element.classList.toggle('open', true);
     }
 
     close() {
@@ -84,8 +101,10 @@ export class MultiSelect {
         this.optionsContainer.hidden = true;
         
         const curValues = this.element.value;
-        this.openButton.textContent = (!curValues.length)? "Select..." : curValues.join(', ');
+        this.openButton.textContent = (curValues.length)? curValues.join(', ') : "Select...";
         this.openButton.hidden = false;
+
+        this.element.classList.toggle('open', false);
     }
 
     filter() {
@@ -96,6 +115,15 @@ export class MultiSelect {
                 label.textContent.toLowerCase().includes(searchContent) || 
                 label.querySelector('input[type=checkbox]').value.toLowerCase().includes(searchContent)))
         })
+    }
+
+    clear() {
+        for (const label of this.optionsList.querySelectorAll('label')) {
+            const checkbox = label.querySelector('input[type="checkbox"]');
+            checkbox.checked = false;
+        }
+
+        this.clearButton.hidden = true;
     }
 
     get value() {

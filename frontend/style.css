@@ -15,6 +15,7 @@
     --background-color: black;
     --main-color: #eee;
     --accent-color: cornflowerblue;
+    --danger-color: rgb(233, 33, 33);
     
     /* secondary colors */
     --accent-background: color-mix(
@@ -42,23 +43,27 @@
         var(--main-color) 60%,
         var(--background-color)
     );
-    --background-hover-color: color-mix(
-        in srgb,
-        var(--main-color) 15%,
-        var(--background-color)
-    );
-    
     
     /* interaction colors */
     --focus-glow-color: color-mix(
         in srgb,
         var(--accent-color) 70%,
         var(--main-color)
-    );    
+        );    
     --link-hover-color: color-mix(
         in srgb,
         var(--accent-color) 80%,
         var(--main-color)
+    );
+    --background-hover-color: color-mix(
+        in srgb,
+        var(--main-color) 15%,
+        var(--background-color)
+    );
+    --transparent-background-hover-color: color-mix(
+        in srgb,
+        var(--main-color) 15%,
+        transparent
     );
 
     /* code colors */
@@ -265,9 +270,9 @@ select {
     background-color: var(--background-color);
 }
 
-button {
+/* button {
     margin-left: 0.25rem;
-}
+} */
 
 button:enabled:hover, button:enabled:focus-visible {
     background-color: var(--background-hover-color);
@@ -407,11 +412,7 @@ a {
     cursor: pointer;
 
     &:hover, &:focus-visible {
-        background-color: color-mix(
-            in srgb,
-            var(--main-color) 20%,
-            transparent
-        ) !important;
+        background-color: var(--transparent-background-hover-color) !important;
     }
 
     .fa-solid.fa-xmark {
@@ -447,8 +448,46 @@ a {
     }
     
     input[type="text"] {
+        flex: 1;
+        min-width: 0;
+
         padding-inline: 4px;
         box-shadow: 0 0 1px 1px var(--button-border-color);
+    }
+
+    &.open {
+        width: 240px;
+        box-sizing: border-box;
+
+        display: inline-flex;
+
+        .clear-selection {
+            border-radius: 10px;
+            
+            margin-top: 2px;
+        }
+    }
+
+    .clear-selection {
+        flex: 0;
+
+        height: var(--top-height);
+        box-sizing: border-box;
+
+        background-color: transparent;
+        border: none;
+        border-radius: 5px;
+
+        margin-inline: 2px;
+        padding-inline: 2px;
+
+        &:hover {
+            background-color: var(--transparent-background-hover-color);
+
+            i {
+                color: var(--danger-color);
+            }
+        }
     }
     
     .options-container {
