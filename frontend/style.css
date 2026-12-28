@@ -451,6 +451,8 @@ a {
     }
 }
 
+/* SEARCHABLE MULTISELECT */
+
 .searchable-multiselect {
     display: inline-block;
     position: relative;
@@ -480,9 +482,10 @@ a {
         display: inline-flex;
 
         .clear-selection {
-            border-radius: 10px;
+            border-radius: 0;
+            border-top-right-radius: 10px;
             
-            margin-top: 2px;
+            margin-inline: 0;
         }
     }
 
@@ -497,7 +500,9 @@ a {
         border-radius: 5px;
 
         margin-inline: 2px;
-        padding-inline: 2px;
+        
+        padding-inline-start: 1.75px;
+        padding-inline-end: 2.25px;
 
         &:hover {
             background-color: var(--transparent-background-hover-color);
