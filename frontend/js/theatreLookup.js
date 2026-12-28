@@ -65,7 +65,7 @@ export async function populateTheatreSidebar(theatreURL) {
     const header = theatreSidebar.querySelector('header');
     const heading = header.querySelector('h2')
     
-    const dataContainer = theatreSidebar.querySelector('section');
+    const dataContainer = document.getElementById('infobar-body');
     const dataTemplate = theatreSidebar.querySelector('#theatre-info-template').content.cloneNode(true);
     const selectTheatreButton = dataTemplate.querySelector('#select-theatre-button');
 
@@ -81,6 +81,16 @@ export async function populateTheatreSidebar(theatreURL) {
 
     const address = `${theatre.street}, ${theatre.city}, ${theatre.state}`;
     dataTemplate.querySelector('#address').textContent = address;
+
+    dataTemplate.querySelector('#theatre-chain').textContent = theatre.chain;
+
+    const amenitiesContainer = dataTemplate.querySelector('#amenities');
+    theatre.amenities.forEach((amenity) => {
+        const listItem = document.createElement('li')
+        listItem.textContent = amenity
+        
+        amenitiesContainer.append(listItem)
+    })
     
     if (localStorage.getItem("selectedTheatre")!==null && JSON.parse(localStorage.getItem("selectedTheatre")).url === theatreURL) {
         selectTheatreButton.textContent = "Theatre Selected";

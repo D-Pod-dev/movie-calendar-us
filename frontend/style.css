@@ -159,39 +159,57 @@ main {
 
     display: flex;
     flex-direction: column;
-        
-    section {
-        padding: 1rem 0.5rem;
+
+    #infobar-body {
         flex: 1;
-        overflow: auto;
+        min-height: 0;
+        
+        display: flex;
+        flex-direction: column;
+        
+        section {
+            flex-shrink: 1;
+            flex-grow: 0;
+            min-height: 0;
+            overflow: auto;
 
-        /* p {
-            margin: 0;
-        } */
+            margin: 1rem 0.5rem;
 
-        * {
-            margin-bottom: 1rem;
-        }
-
-        #select-theatre-button {
-            font-size: 0.9rem;
-            padding: 0.75em;
-            border-radius: 10px;
-            font-weight: 400;
-            
-            border: solid 1px var(--accent-color);
-            background-color: var(--accent-color);
-            color: var(--background-color);
-            
-            transition: 0.1s ease-in-out;
-            
-            &:hover, &:focus-visible, &:disabled {
-                background-color: color-mix(in srgb, var(--accent-color) 20%, transparent);
-                color: var(--main-color);
+            h3 {
+                margin-block-end: 0.5rem;
             }
 
-            &:disabled {
-                cursor: default;
+            p {
+                margin-bottom: 1rem;
+            }
+        }
+
+        footer {
+            flex-grow: 1;
+            flex-shrink: 0;
+            
+            #select-theatre-button {    
+                font-size: 0.9rem;
+                padding: 0.75em;
+                border-radius: 10px;
+                font-weight: 400;
+                
+                border: solid 1px var(--accent-color);
+                background-color: var(--accent-color);
+                color: var(--background-color);
+    
+                box-shadow: 0 0 1em 0 var(--accent-background);
+                
+                transition: 0.1s ease-in-out;
+                
+                &:hover, &:focus-visible, &:disabled {
+                    background-color: color-mix(in srgb, var(--accent-color) 20%, var(--accent-background));
+                    color: var(--main-color);
+                }
+    
+                &:disabled {
+                    cursor: default;
+                }
             }
         }
     }

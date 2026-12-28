@@ -84,11 +84,21 @@
             <h2>Loading...</h2>
             <a href="https://fandango.com/" id="fandango-link" class="link-chip">Fandango</a>
         </header>
-        <section></section>
+        <div id="infobar-body"></div>
         
         <template id="theatre-info-template">
-            <p><b>Address:</b> <span id="address"></span></p>
-            <button id="select-theatre-button">Select This Theatre</button>
+            <section>
+                <p><b>Theatre Chain:</b> <span id="theatre-chain"></span></p>
+                <p><b>Address:</b> <span id="address"></span></p>
+
+                <h3>Amenities:</h3>
+                <ul id="amenities"></ul>
+            </section>
+
+            <footer>
+                <button id="select-theatre-button">Select This Theatre</button>
+            </footer>
+            
             <!-- <details>
                 <summary>Scrollable Content</summary>
                 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut dictum, leo vitae lacinia fringilla, mauris ligula suscipit risus, eget maximus sapien sapien egestas risus. In rutrum nisl eget ipsum interdum, eget hendrerit neque porta. Praesent rhoncus magna non odio interdum, at vulputate nisi finibus. Ut rutrum aliquet sollicitudin. Nunc id urna ut nisl tristique porta. Sed consequat lectus metus, ultricies ultrices ipsum blandit vel. Praesent luctus consequat lectus, mollis tempor massa ullamcorper vitae. Mauris in dapibus urna. In accumsan pellentesque libero, ut elementum sem pretium eu. Nulla quis orci commodo, blandit metus eget, ultrices quam. Nunc sodales quam vitae lacus tristique, sit amet hendrerit erat tincidunt. Mauris lobortis, velit non malesuada ultricies, risus nulla ultricies quam, at egestas nulla turpis vitae metus. Duis a pharetra augue. Aliquam ultricies mauris tellus, ac volutpat erat ornare a. Praesent scelerisque bibendum ipsum ac tincidunt. Morbi gravida commodo efficitur. Sed sagittis ante eu justo ullamcorper euismod. Aenean bibendum sit amet leo vitae luctus. Integer gravida, enim quis dapibus tempus, elit orci ornare odio, sit amet convallis quam orci et nisl. Phasellus pellentesque urna in hendrerit molestie.</p>    
