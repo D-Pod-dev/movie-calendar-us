@@ -1,4 +1,5 @@
 import { displayStatus, displayDebugData, displayResponse } from './utils/dataDisplay.js';
+import { metersToMiles } from './infoProcessing.js';
 
 const searchButton = document.getElementById('theatre-search-button');
 const defaultTheatreSearchButtonText = searchButton.textContent;
@@ -110,17 +111,14 @@ export async function populateTheatreSidebar(theatreURL) {
     theatreSidebar.querySelector('.close-button').focus()
 };
 
-function capitalCase(str) {
-    return str.split(' ').map((word) => 
-        word[0].toUpperCase() + word.slice(1).toLowerCase()
-    ).join(' ');
-}
-
 export function displayTheatreResults(theatres, query=null) {
     // minimum ratio value that defines what results are matches
     const relevanceCutoff = 75;
     
-    const heading = document.getElementById('theatre-results').querySelector('h2');
+    const theatreResults = document.getElementById('theatre-results');
+
+    const heading = theatreResults.querySelector('h2');
+    const distanceNote = document.getElementById('distance-note');
     const searchInput = document.getElementById('theatre-query-input');
     const resultsContainer = document.getElementById('theatre-list');
 
@@ -128,6 +126,8 @@ export function displayTheatreResults(theatres, query=null) {
     document.getElementById("location-results").hidden = true;
     
     heading.textContent = `Theatre Results${(query !== null)? ` for '${query}'`: ''}:`
+
+    distanceNote.hidden = !theatres.some(t => t.distance_meters != null);
 
     if (query !== null) {
         searchInput.value = query;
@@ -139,7 +139,7 @@ export function displayTheatreResults(theatres, query=null) {
             `<li><button class="selectable" onclick="populateTheatreSidebar('${theatre.url}');">
                 <b>${theatre.name}</b>
                  - 
-                ${theatre.city}, ${theatre.state}
+                ${theatre.city}, ${theatre.state}${theatre.distance_meters != null ? ` (${Math.round(metersToMiles(theatre.distance_meters) * 10)/10} mi)` : ""}
             </button></li>`
             
         ).join('');

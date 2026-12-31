@@ -334,7 +334,7 @@ p {
     margin-block-end: 0.25rem;
 }
 
-#subtext {
+.subtext {
     color: color-mix(
         in srgb,
         var(--main-color) 70%,
