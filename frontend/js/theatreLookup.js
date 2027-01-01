@@ -1,5 +1,5 @@
 import { displayStatus, displayDebugData, displayResponse } from './utils/dataDisplay.js';
-import { metersToMiles } from './infoProcessing.js';
+import { metersToMiles, calculateDistance } from './utils/infoProcessing.js';
 
 const searchButton = document.getElementById('theatre-search-button');
 const defaultTheatreSearchButtonText = searchButton.textContent;
@@ -8,6 +8,24 @@ export let lastSearch = null;
 
 export function rerunLastSearch() {
     if (lastSearch) lastSearch();
+}
+
+const geolocationPositionErrorKeys = {
+    1: "Location permission denied, check this site's permissions or your device's location access settings.",
+    2: "Failed to determine location.",
+    3: "Finding location took too long, please try again."
+}
+
+export async function getDistanceFromUser(lat, long) {
+    return new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+            ({ coords }) => {
+                const distance = Math.round(metersToMiles(calculateDistance(coords.latitude, coords.longitude, lat, long)*1000)*10)/10;
+                resolve(distance)
+            },
+            (error) => { reject(error) }
+        )
+    })
 }
 
 export async function loadChainFilters() {
@@ -83,13 +101,54 @@ export async function populateTheatreSidebar(theatreURL) {
     displayDebugData(theatre)
     
     dataContainer.innerHTML = '';
+
     heading.textContent = theatre.name;
+
     header.querySelector('#fandango-link').href = theatre.url;
+
+    const distanceFromUserContainer = dataTemplate.querySelector('#distance-from-user');
+
+    async function loadDistance() {
+        try {
+            const distance = await getDistanceFromUser(theatre.latitude, theatre.longitude);
+        } catch (error) {
+            if (error instanceof GeolocationPositionError) {
+                distanceFromUserContainer.textContent = geolocationPositionErrorKeys[error.code]
+            }
+        }
+        distanceFromUserContainer.textContent = `${distance} mi`
+    }
+
+    navigator.permissions.query({ name: 'geolocation' }).then(async status => {
+        if (status.state == 'granted') {
+            loadDistance();
+        } else if (status.state == 'prompt') {
+            try {
+                const requestLocationButton = document.createElement('button');
+                requestLocationButton.type = 'button';
+                requestLocationButton.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i> Request Location'
+                
+                requestLocationButton.onclick = async () => {
+                    try {
+                        loadDistance();
+                    } catch (error) {
+                        alert(error, error.message)
+                    }
+                }
+
+                distanceFromUserContainer.append(requestLocationButton)
+            } catch (error) {
+                alert(error, error.message)
+            }
+        } else {
+            distanceFromUserContainer.textContent = 'Location request denied, check site permissions';
+        }
+    })
+    
+    dataTemplate.querySelector('#theatre-chain').textContent = theatre.chain;
 
     const address = `${theatre.street}, ${theatre.city}, ${theatre.state}`;
     dataTemplate.querySelector('#address').textContent = address;
-
-    dataTemplate.querySelector('#theatre-chain').textContent = theatre.chain;
 
     const amenitiesContainer = dataTemplate.querySelector('#amenities');
     theatre.amenities.forEach((amenity) => {
@@ -202,11 +261,7 @@ export async function getClosestTheatres() {
         },
         (error) => {
             const container = document.getElementById('location-results');
-            container.textContent = {
-                1: "Location permission denied, check this site's permissions or your device's location access settings.",
-                2: "Failed to determine location.",
-                3: "Finding location took too long, please try again."
-            }[error.code]
+            container.textContent = geolocationPositionErrorKeys[error.code]
             container.hidden = false;
             document.getElementById('theatre-results').hidden = true;
         },
