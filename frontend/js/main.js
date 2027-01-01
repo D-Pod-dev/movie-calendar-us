@@ -1,9 +1,11 @@
 import { 
     lookupTheatres, 
+    getClosestTheatres,
+    rerunLastSearch,
     populateTheatreSidebar, 
     updateSelectedTheatreDisplay, 
     getTheatresByCoords, 
-    loadChainFilters
+    loadChainFilters,
 } from './theatreLookup.js';
 import { displayStatus, displayDebugData } from './utils/dataDisplay.js';
 import { Resizable } from './utils/resizable.js';
@@ -12,6 +14,8 @@ import { MultiSelect, initMultiselects } from './utils/searchableMultiselect.js'
 
 // add imported functions to window (make callable from index.html)
 window.lookupTheatres = lookupTheatres;
+window.getClosestTheatres = getClosestTheatres;
+window.rerunLastSearch = rerunLastSearch;
 window.populateTheatreSidebar = populateTheatreSidebar;
 window.displayDebugData = displayDebugData;
 window.closeModals = closeModals;

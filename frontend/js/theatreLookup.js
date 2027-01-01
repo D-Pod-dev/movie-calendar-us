@@ -4,6 +4,12 @@ import { metersToMiles } from './infoProcessing.js';
 const searchButton = document.getElementById('theatre-search-button');
 const defaultTheatreSearchButtonText = searchButton.textContent;
 
+export let lastSearch = null;
+
+export function rerunLastSearch() {
+    if (lastSearch) lastSearch();
+}
+
 export async function loadChainFilters() {
     const response = await fetch('/api/get-chains');
     const data = await response.json()
@@ -125,11 +131,15 @@ export function displayTheatreResults(theatres, query=null) {
     document.getElementById("theatre-results").hidden = false;
     document.getElementById("location-results").hidden = true;
     
-    heading.textContent = `Theatre Results${(query !== null)? ` for '${query}'`: ''}:`
+    if (query == 'current location') {
+        heading.textContent = 'Theatre Results Near You:'
+    } else {
+        heading.textContent = `Theatre Results${(query !== null)? ` for '${query}'`: ''}:`
+    }
 
     distanceNote.hidden = !theatres.some(t => t.distance_meters != null);
 
-    if (query !== null) {
+    if (!(query == null || query == 'current location')) {
         searchInput.value = query;
     }
     
@@ -183,7 +193,32 @@ export async function chooseCityDialog(cities) {
     return
 };
 
+export async function getClosestTheatres() {
+    lastSearch = getClosestTheatres;
+    
+    navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+            getTheatresByCoords(coords.latitude, coords.longitude, 'current location')
+        },
+        (error) => {
+            const container = document.getElementById('location-results');
+            container.textContent = {
+                1: "Location permission denied, check this site's permissions or your device's location access settings.",
+                2: "Failed to determine location.",
+                3: "Finding location took too long, please try again."
+            }[error.code]
+            container.hidden = false;
+            document.getElementById('theatre-results').hidden = true;
+        },
+        {
+            timeout: 100000
+        }
+    )
+}
+
 export async function lookupTheatres() {
+    lastSearch = lookupTheatres;
+    
     const query = document.getElementById('theatre-query-input').value;
     
     if (!query) return;
@@ -268,7 +303,11 @@ export async function getTheatresByCoords(lat, long, query=null) {
     
     console.log(lat, long);
 
-    let loadingTimeout = startTheatreSearch();
+    let loadingTimeout;
+
+    if (query !== 'current location') {
+        loadingTimeout = startTheatreSearch();
+    }
 
     try {
         const response = await fetch(`/api/lookup-theatres-by-coords?${
@@ -282,7 +321,7 @@ export async function getTheatresByCoords(lat, long, query=null) {
         displayResponse(response, data);
         displayTheatreResults(data, query);
     } finally {
-        resetTheatreSearch(loadingTimeout);
+        if (query !== 'current location') resetTheatreSearch(loadingTimeout);
     };
 
     return

@@ -33,7 +33,8 @@
         </div>
 
         <section id="theatre-lookup" hidden>
-            <label for="theatre-query-input">Search for a theatre by
+            <p>
+                <label for="theatre-query-input">Search for a theatre by
                 <select id="search-by-input" onchange="
                     const searchInput = document.getElementById('theatre-query-input');
                     searchInput.placeholder=`Enter theatre ${document.getElementById('search-by-input').value}`;
@@ -43,18 +44,22 @@
                     <option value="zip">zip</option>
                     <option value="name">name</option>
                 </select>:
-            </label>
-            <input id="theatre-query-input" type="text" oninput="document.getElementById('theatre-search-button').disabled = (!this.value);" placeholder='Enter theatre city'>
-            <button id="theatre-search-button" disabled onclick="lookupTheatres()">Search</button>
+                <input id="theatre-query-input" type="text" oninput="document.getElementById('theatre-search-button').disabled = (!this.value);" placeholder='Enter theatre city'>
+                <button id="theatre-search-button" disabled onclick="lookupTheatres()">Search</button>
+                </label>
+                <b style="margin-inline: 3px;">or</b>
+                <button id="use-current-location-search" onclick="getClosestTheatres()"><i class="fa-solid fa-location-crosshairs"></i> Use Current Location</button>
+            </p>
+            
             <details id="theatre-lookup-options">
                 <summary>More options</summary>
                 <p>
                     <label for="theatre-result-count">Number of results:</label>
-                    <input id="theatre-result-count" type="number" min="1" value="10" placeholder="e.g. 10" onchange="lookupTheatres()">
+                    <input id="theatre-result-count" type="number" min="1" value="10" placeholder="e.g. 10" onchange="rerunLastSearch()">
                 </p>
                 <p>
                     Filter by theatre chain:
-                    <span class="searchable-multiselect" id="filter-by-theatre-chain" onclose="lookupTheatres();">
+                    <span class="searchable-multiselect" id="filter-by-theatre-chain" onclose="rerunLastSearch();">
                         <!-- options loaded with js -->
                     </span>
                 </p>
