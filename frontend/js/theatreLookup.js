@@ -109,8 +109,10 @@ export async function populateTheatreSidebar(theatreURL) {
     const distanceFromUserContainer = dataTemplate.querySelector('#distance-from-user');
 
     async function loadDistance() {
+        let distance;
+        
         try {
-            const distance = await getDistanceFromUser(theatre.latitude, theatre.longitude);
+            distance = await getDistanceFromUser(theatre.latitude, theatre.longitude);
         } catch (error) {
             if (error instanceof GeolocationPositionError) {
                 distanceFromUserContainer.textContent = geolocationPositionErrorKeys[error.code]
